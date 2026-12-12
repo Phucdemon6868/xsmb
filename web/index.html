@@ -2,40 +2,50 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dự đoán lô tô XSMB</title>
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--fg:#1b1b1b;--mut:#666;--line:#dedcd6;--acc:#a82a1f;--accfg:#fff;--warn:#8a5a00;--warnbg:#fff4d6}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#eee;--mut:#aaa;--line:#363636;--acc:#e0685b;--accfg:#161616;--warn:#f0c565;--warnbg:#33290f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:24px 16px 60px}h1{font-size:22px;margin:0}
-.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 14px}
-button.main{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700;font-size:17px;padding:13px;width:100%;margin-top:14px}
-button:disabled{opacity:.6;cursor:wait}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-.tabs button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
-.nums{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}
-.num{width:84px;height:84px;border-radius:50%;border:3px solid var(--acc);display:grid;place-items:center;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
-dl{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 16px;margin:0}dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 12px;margin-top:14px}
+:root{--bg:#fafafa;--card:#fff;--fg:#1c1c1e;--mut:#6b6b70;--line:#e5e5e7;--soft:#f3f3f4;--off:#9a9a9f;--warn:#8a5a00;--warnbg:#fff6dc;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:768px;margin:0 auto;padding:12px 12px 48px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+main>.card:first-child{margin-top:0}
+h1{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin:0}h1 svg{flex:none}
+h3{font-size:15px;margin:16px 0 6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 14px}
+.tabs button{border-color:transparent;color:var(--off);font-size:14px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--soft);color:var(--fg);font-weight:700}
+.title{text-align:center;color:var(--mut);font-size:14px}
+.nums{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0 20px}
+.num{width:58px;height:58px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.base{border-top:1px solid var(--line);padding-top:16px}.base strong{display:block}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:12px}.row span:last-child{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+#go{display:block;width:100%;margin-top:16px;background:var(--fg);border-color:var(--fg);color:#fff;border-radius:999px;padding:8px;font-size:14px;font-weight:700}
+#go:disabled{background:var(--soft);border-color:var(--soft);color:var(--off);cursor:wait}
+.foot{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+dl{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 16px;margin:12px 0 0;font-size:14px}dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+ul{padding-left:18px;font-size:14px}
 .scroll{overflow:auto;max-height:60vh}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}th{position:sticky;top:0;background:var(--card);cursor:pointer}
-td:first-child,th:first-child{text-align:left}details{margin-top:14px}summary{cursor:pointer;font-weight:600}
+td:first-child,th:first-child{text-align:left}summary{cursor:pointer;font-weight:600;font-size:15px}
 textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
-@media (max-width:520px){.tabs{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<h1>Dự đoán lô tô XSMB</h1>
-<div class="mut" id="status">Đang đọc dữ liệu…</div>
+<section class="card">
+<h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
 <div class="tabs" id="tabs"></div>
-<button class="main" id="go">DỰ ĐOÁN HÔM NAY</button>
-<div id="msg"></div>
 <div id="result"></div>
+<button id="go">Dự đoán hôm nay</button>
+<div id="msg"></div>
+<p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
+</section>
+<details class="card" id="more"><summary>Chi tiết bộ số đang xem</summary><div id="detail"></div></details>
 <details class="card" id="hist"><summary>Lịch sử dự đoán và hiệu quả thực tế</summary><div id="histbody"></div></details>
 <details class="card"><summary>Bảng phân tích 100 số</summary><p class="mut">Các cột tín hiệu là xác suất đã hiệu chỉnh của từng mô hình riêng. Chưa mô hình nào chứng minh được là hơn xác suất nền. Bấm tiêu đề cột để sắp xếp.</p><div class="scroll" id="table">Bấm Dự đoán để tạo bảng.</div></details>
 <details class="card" id="manual"><summary>Nhập kết quả bằng tay (khi nguồn tải chậm)</summary>
 <p class="mut">27 số theo thứ tự: đặc biệt, nhất, nhì, ba, tư, năm, sáu, bảy. Cách nhau bằng dấu cách hoặc xuống dòng, giữ đủ số 0.</p>
 <p><input type="date" id="rdate"></p><p><textarea id="rnums" rows="5"></textarea></p><button id="save">Lưu kết quả</button> <span id="rmsg"></span></details>
-<p class="mut">Đây là công cụ thống kê. Không cam kết trúng. Tỷ lệ trong quá khứ không phải xác suất chắc chắn cho kỳ sau.</p>
 </main><script>
-const MODES=[["bach_thu","BẠCH THỦ"],["song_thu","SONG THỦ"],["dan_3","DÀN 3 SỐ"],["dan_4","DÀN 4 SỐ"]];
+const MODES=[["bach_thu","1 số","BẠCH THỦ",1],["song_thu","2 số","SONG THỦ",2],["dan_3","3 số","DÀN 3 SỐ",3],["dan_4","4 số","DÀN 4 SỐ",4]];
 let mode="bach_thu",pred=null,sortKey=null,dir=-1,site=null;
 const STATIC=!!document.querySelector('meta[name=static]');   // published copy: read-only, built by build_site.py
 const $=id=>document.getElementById(id);
@@ -54,13 +64,25 @@ function drawTabs(){
   $("tabs").replaceChildren(...MODES.map(([id,label])=>{const b=el("button",label);b.setAttribute("aria-pressed",id===mode);b.onclick=()=>{mode=id;drawTabs();drawResult()};return b}));
 }
 function drawResult(){
-  if(!pred){$("result").replaceChildren();return}
-  const m=pred.modes[mode],c=el("div",null,"card"),k=m.k;
-  c.append(el("div",`${m.label} cho ngày ${vn(pred.target)}`,"mut"));
-  const nums=el("div",null,"nums"); m.numbers.forEach(n=>nums.append(el("div",n,"num"))); c.append(nums);
+  const [,,name,k]=MODES.find(x=>x[0]===mode),m=pred&&pred.modes[mode];
+  const c=el("div");
+  c.append(el("div",name+(m?" · "+vn(pred.target):""),"title"));
+  const nums=el("div",null,"nums"); (m?m.numbers:Array(k).fill("--")).forEach(n=>nums.append(el("div",n,"num"))); c.append(nums);
+  const base=el("div",null,"base");
+  base.append(el("span",k===1?"Xác suất nền số này về":"Xác suất nền có ít nhất 1 số về"),el("strong",m?pct(m.baseline.ge1):"–"));
+  c.append(base);
+  const line=(a,v)=>{const r=el("div",null,"row");r.append(el("span",a),el("span",v));c.append(r)};
+  const hit=d=>m?pct(m.backtest.windows[d]):"Chưa có dữ liệu";
+  line("Xác suất mô hình",m?pct(m.baseline.ge1)+(m.edge?"":" (bằng nền)"):"Chưa tính toán");
+  line("Backtest 30 ngày",hit("30"));
+  line("Backtest 365 ngày",hit("365"));
+  $("result").replaceChildren(c);
+  drawDetail(m,k);
+}
+function drawDetail(m,k){
+  if(!m){$("detail").replaceChildren(el("p","Chưa có dự đoán.","mut"));return}
+  const c=el("div");
   const dl=el("dl"),row=(a,b)=>dl.append(el("dt",a),el("dd",b));
-  row(k===1?"Xác suất ước tính số này về":"Xác suất ước tính ít nhất 1 số về",pct(m.baseline.ge1));
-  row("Xác suất nền ngẫu nhiên",pct(m.baseline.ge1));
   for(let i=2;i<=k;i++) row(i===k?`Cả ${k} số cùng về (lý thuyết)`:`Ít nhất ${i} số về (lý thuyết)`,pct(m.baseline["ge"+i]));
   const b=m.backtest;
   row(`Backtest ${b.days} kỳ chưa dùng để chọn`,`${pct(b.rate_hit)} (${b.days_hit} ngày đúng)`);
@@ -76,8 +98,8 @@ function drawResult(){
   m.details.forEach(d=>ul.append(el("li",`${d.number}: ${d.f7}/${d.f14}/${d.f30} nháy trong 7/14/30 kỳ, ${d.gap===0?"vừa về kỳ trước":"vắng "+d.gap+" kỳ"}, ${d.cau} cầu vị trí đang thông`+(d.signals.length?"; "+d.signals.map(s=>s[0]+" "+pct(s[1])).join(", "):""))));
   c.append(ul);
   if(m.pairs.length) c.append(el("div","Cùng về trong 365 kỳ (thực tế / nếu không liên quan): "+m.pairs.map(p=>`${p[0]}: ${p[1]}/${p[2]}`).join(" · "),"mut"));
-  c.append(el("p",`Dữ liệu đến ${vn(pred.data_cutoff)} · lưu lúc ${pred.created_at.slice(11,16)} ${vn(pred.created_at)} · thuật toán ${pred.version}`+(pred.stale?" · tạo khi THIẾU dữ liệu":""),"mut"));
-  $("result").replaceChildren(c);
+  c.append(el("p",`Dữ liệu đến ${vn(pred.data_cutoff)} · lưu lúc ${pred.created_at.slice(11,16)} ${vn(pred.created_at)} · thuật toán ${pred.version}`+(pred.stale?" · tạo khi THIẾU dữ liệu":""),"mut small"));
+  $("detail").replaceChildren(c);
 }
 const COLS=[["Số",r=>r.number],["7 kỳ",r=>r.f7],["14 kỳ",r=>r.f14],["30 kỳ",r=>r.f30],["Vắng",r=>r.gap],["Cầu",r=>r.cau],["Tổng hợp",r=>r.research]];
 function drawTable(){
@@ -99,7 +121,7 @@ async function drawHistory(){
 }
 async function drawStatus(){
   const s=await api("/api/status");
-  $("status").textContent=`Dự đoán cho kỳ ${vn(s.target)} · dữ liệu mới nhất ${vn(s.last_data)} · ${s.draws} kỳ · giờ Việt Nam ${s.now}`;
+  $("status").textContent=`Kỳ ${vn(s.target)} · dữ liệu đến ${vn(s.last_data)}`;
   const d=new Date(s.last_data+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+1); $("rdate").value=d.toISOString().slice(0,10);
 }
 async function predict(force){
@@ -116,7 +138,7 @@ async function predict(force){
     }
     await drawStatus();await drawHistory();
   }catch(e){$("msg").replaceChildren(el("div","Lỗi: "+e.message,"warn"))}
-  $("go").disabled=false;$("go").textContent="DỰ ĐOÁN HÔM NAY";
+  $("go").disabled=false;$("go").textContent="Dự đoán hôm nay";
 }
 $("go").onclick=()=>predict(false);
 $("save").onclick=async()=>{
@@ -134,7 +156,7 @@ async function loadStatic(){
     const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status);
     site=await r.json(); pred=site.latest;
     const s=site.status,target=vnTarget();
-    $("status").textContent=`Kỳ kế tiếp ${vn(target)} · dữ liệu mới nhất ${vn(s.last_data)} · web cập nhật lúc ${s.now}`;
+    $("status").textContent=`Dữ liệu đến ${vn(s.last_data)} · cập nhật lúc ${s.now}`;
     $("msg").replaceChildren();
     if(!pred||pred.target<target)
       $("msg").append(el("div",`Chưa có dự đoán cho kỳ ${vn(target)}: web đang chờ kết quả kỳ trước từ nguồn dữ liệu.`+(pred?` Bên dưới là dự đoán của kỳ ${vn(pred.target)}.`:""),"warn"));
@@ -142,7 +164,7 @@ async function loadStatic(){
   }catch(e){$("msg").replaceChildren(el("div","Không tải được dữ liệu: "+e.message,"warn"))}
   $("go").disabled=false;
 }
-drawTabs();
+drawTabs();drawResult();
 if(STATIC){$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
 else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHistory()}
 </script></body></html>
