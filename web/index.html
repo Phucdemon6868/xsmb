@@ -52,7 +52,7 @@ h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
 </section>
 <section class="card" id="live">
-<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo" hidden>Xem thử hiệu ứng</button></div>
+<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo">▶ Xem thử hiệu ứng</button></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
 <p class="foot">Nguồn: <a href="https://www.minhngoc.net.vn/xo-so-truc-tiep/mien-bac.html" target="_blank" rel="noopener">Minh Ngọc</a>. Chỉ để tham khảo, số đang nhảy là hiệu ứng chờ.</p>
@@ -226,7 +226,7 @@ setInterval(()=>{                              // tumbling digits for the prize 
 function note(){
   const d=boardDay?vn(boardDay):"";
   let t;
-  if(demoStep!==null) t=`CHẠY THỬ bằng kết quả đã có của ngày ${d}, không phải đang quay.`;
+  if(demoStep!==null) t=boardDay?`CHẠY THỬ bằng kết quả đã có của ngày ${d}, không phải đang quay.`:"CHẠY THỬ bằng số ngẫu nhiên, không phải kết quả thật.";
   else if(feedFailed) t="Chưa lấy được kết quả từ nguồn. Đang thử lại.";
   else if(drawing()) t=minuteNow()<18*60+15?"Sắp quay lúc 18:15.":`Đang quay ngày ${vn(vnToday())}, giải nào có sẽ hiện ngay.`;
   else if(!boardDay) t="Đang tải bảng kết quả…";
@@ -273,12 +273,13 @@ addEventListener("message",e=>{
   feedFailed=false;
   const prizes=PRIZES.map(([,n,digits],i)=>Array.from({length:n},(_,j)=>{
     const v=String((d.rows[i]||[])[j]||"").trim(); return new RegExp(`^\\d{${digits}}$`).test(v)?v:null}));
-  $("demo").hidden=!complete(prizes);
   apply({date:d.date,prizes});
 });
 $("demo").onclick=()=>{
   if(demoStep!==null) return stopDemo();
-  const src=latestFeed; boardDay=src.date; shown=emptyBoard(); demoStep=0;
+  const src=latestFeed&&complete(latestFeed.prizes)?latestFeed:{date:null,       // no real result loaded: made-up digits
+    prizes:PRIZES.map(([,n,digits])=>Array.from({length:n},()=>Array.from({length:digits},()=>Math.floor(Math.random()*10)).join("")))};
+  boardDay=src.date; shown=emptyBoard(); demoStep=0;
   const order=DRAW_ORDER.flatMap(i=>src.prizes[i].map((v,j)=>[i,j,v]));
   $("demo").textContent="Dừng xem thử"; paint(false); note();
   const next=()=>{
@@ -291,7 +292,7 @@ $("demo").onclick=()=>{
 let demoTimer=null;
 function stopDemo(){
   clearTimeout(demoTimer); demoStep=null; boardDay=null; shown=emptyBoard();
-  $("demo").textContent="Xem thử hiệu ứng"; if(latestFeed) apply(latestFeed);
+  $("demo").textContent="▶ Xem thử hiệu ứng"; paint(false); note(); if(latestFeed) apply(latestFeed);
 }
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
