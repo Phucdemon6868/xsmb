@@ -33,15 +33,15 @@ textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);bord
 h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}
 .on h2 i{background:#d93025;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 #demo{font-size:13px;padding:4px 12px}
-.board{margin-top:12px;border-top:1px solid var(--line)}
-.prize{display:grid;grid-template-columns:52px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;gap:8px}
-.prize>span{color:var(--mut);font-size:13px}
-.cells{display:grid;gap:4px 8px;grid-template-columns:repeat(var(--n),1fr);text-align:center}
-.cells b{font-size:19px;font-variant-numeric:tabular-nums;border-radius:8px;letter-spacing:.5px}
-.cells b.spin{color:var(--off);background:var(--soft)}.cells b.wait{color:var(--line)}
+.board{margin-top:12px;border:1px solid #c9c9ce;border-radius:10px;overflow:hidden}
+.prize{display:grid;grid-template-columns:78px 1fr;align-items:center;border-bottom:1px solid #c9c9ce;padding:9px 6px 9px 10px;gap:6px}.prize:last-child{border-bottom:0}.prize:nth-child(even){background:#f4f4f6}
+.prize>span{color:var(--fg);font-size:14px;font-weight:800}.db>span{color:#c5221f!important}
+.cells{display:grid;gap:6px 4px;grid-template-columns:repeat(var(--n),1fr);text-align:center}
+.cells b{font-size:23px;font-weight:800;color:#000;font-variant-numeric:tabular-nums;border-radius:8px;letter-spacing:.5px}
+.cells b.spin{color:var(--off);background:var(--soft)}.cells b.wait{color:#c9c9ce}
 .cells b.new{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(1.35);background:#ffe9a8}100%{transform:none}}
 .cells b.hit{background:#ffe9a8}
-.db .cells b{font-size:26px;color:#c5221f}.db .cells b.spin{color:var(--off)}
+.db .cells b{font-size:34px;color:#c5221f}.db .cells b.spin{color:var(--off)}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -55,7 +55,6 @@ h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border
 <div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo">▶ Xem thử hiệu ứng</button></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
-<p class="foot">Nguồn: <a href="https://www.minhngoc.net.vn/xo-so-truc-tiep/mien-bac.html" target="_blank" rel="noopener">Minh Ngọc</a>. Chỉ để tham khảo, số đang nhảy là hiệu ứng chờ.</p>
 </section>
 <details class="card" id="more"><summary>Chi tiết bộ số đang xem</summary><div id="detail"></div></details>
 <details class="card" id="hist"><summary>Lịch sử dự đoán và hiệu quả thực tế</summary><div id="histbody"></div></details>
@@ -184,7 +183,7 @@ async function loadStatic(){
   $("go").disabled=false;
 }
 // ---- live draw board -------------------------------------------------------
-const PRIZES=[["ĐB",1,5,1],["G1",1,5,1],["G2",2,5,2],["G3",6,5,3],["G4",4,4,4],["G5",6,4,3],["G6",3,3,3],["G7",4,2,4]]; // name, count, digits, columns
+const PRIZES=[["Đặc biệt",1,5,1],["Giải nhất",1,5,1],["Giải nhì",2,5,2],["Giải ba",6,5,3],["Giải tư",4,4,4],["Giải năm",6,4,3],["Giải sáu",3,3,3],["Giải bảy",4,2,4]]; // name, count, digits, columns
 const DRAW_ORDER=[1,2,3,4,5,6,7,0];          // G1 ... G7, the special prize last
 const POLL_MS=6000;                          // the source asks for at least 5 s between requests
 const emptyBoard=()=>PRIZES.map(p=>Array(p[1]).fill(null));
