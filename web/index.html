@@ -29,6 +29,19 @@ ul{padding-left:18px;font-size:14px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}th{position:sticky;top:0;background:var(--card);cursor:pointer}
 td:first-child,th:first-child{text-align:left}summary{cursor:pointer;font-weight:600;font-size:15px}
 textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.live-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}
+.on h2 i{background:#d93025;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+#demo{font-size:13px;padding:4px 12px}
+.board{margin-top:12px;border-top:1px solid var(--line)}
+.prize{display:grid;grid-template-columns:52px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;gap:8px}
+.prize>span{color:var(--mut);font-size:13px}
+.cells{display:grid;gap:4px 8px;grid-template-columns:repeat(var(--n),1fr);text-align:center}
+.cells b{font-size:19px;font-variant-numeric:tabular-nums;border-radius:8px;letter-spacing:.5px}
+.cells b.spin{color:var(--off);background:var(--soft)}.cells b.wait{color:var(--line)}
+.cells b.new{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(1.35);background:#ffe9a8}100%{transform:none}}
+.cells b.hit{background:#ffe9a8}
+.db .cells b{font-size:26px;color:#c5221f}.db .cells b.spin{color:var(--off)}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -37,6 +50,12 @@ textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);bord
 <button id="go">Dự đoán hôm nay</button>
 <div id="msg"></div>
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
+</section>
+<section class="card" id="live">
+<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo" hidden>Xem thử hiệu ứng</button></div>
+<div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
+<div class="board" id="board"></div>
+<p class="foot">Nguồn: <a href="https://www.minhngoc.net.vn/xo-so-truc-tiep/mien-bac.html" target="_blank" rel="noopener">Minh Ngọc</a>. Chỉ để tham khảo, số đang nhảy là hiệu ứng chờ.</p>
 </section>
 <details class="card" id="more"><summary>Chi tiết bộ số đang xem</summary><div id="detail"></div></details>
 <details class="card" id="hist"><summary>Lịch sử dự đoán và hiệu quả thực tế</summary><div id="histbody"></div></details>
@@ -61,7 +80,7 @@ function tableEl(head,rows){
   rows.forEach(r=>{const x=el("tr"); r.forEach(v=>x.append(el("td",v))); t.append(x)}); return t;
 }
 function drawTabs(){
-  $("tabs").replaceChildren(...MODES.map(([id,label])=>{const b=el("button",label);b.setAttribute("aria-pressed",id===mode);b.onclick=()=>{mode=id;drawTabs();drawResult()};return b}));
+  $("tabs").replaceChildren(...MODES.map(([id,label])=>{const b=el("button",label);b.setAttribute("aria-pressed",id===mode);b.onclick=()=>{mode=id;drawTabs();drawResult();if(cells.length)paint(false)};return b}));
 }
 function drawResult(){
   const [,,name,k]=MODES.find(x=>x[0]===mode),m=pred&&pred.modes[mode];
@@ -164,6 +183,123 @@ async function loadStatic(){
   }catch(e){$("msg").replaceChildren(el("div","Không tải được dữ liệu: "+e.message,"warn"))}
   $("go").disabled=false;
 }
+// ---- live draw board -------------------------------------------------------
+const PRIZES=[["ĐB",1,5,1],["G1",1,5,1],["G2",2,5,2],["G3",6,5,3],["G4",4,4,4],["G5",6,4,3],["G6",3,3,3],["G7",4,2,4]]; // name, count, digits, columns
+const DRAW_ORDER=[1,2,3,4,5,6,7,0];          // G1 ... G7, the special prize last
+const POLL_MS=6000;                          // the source asks for at least 5 s between requests
+const emptyBoard=()=>PRIZES.map(p=>Array(p[1]).fill(null));
+let shown=emptyBoard(),boardDay=null,latestFeed=null,feedFrame=null,demoStep=null,lastPoll=0,feedFailed=false,cells=[];
+const vnNow=()=>new Date(Date.now()+7*3600e3);  // read with getUTC*
+const vnToday=()=>vnNow().toISOString().slice(0,10);
+const minuteNow=()=>vnNow().getUTCHours()*60+vnNow().getUTCMinutes();
+const complete=b=>b.every(r=>r.every(v=>v!==null));
+const inWindow=()=>minuteNow()>=18*60+14&&minuteNow()<19*60+15;
+const drawing=()=>demoStep!==null||(inWindow()&&!(boardDay===vnToday()&&complete(shown)));
+
+function buildBoard(){
+  cells=PRIZES.map(([name,n,,cols],i)=>{
+    const row=el("div",null,"prize"+(i===0?" db":"")),box=el("div",null,"cells");box.style.setProperty("--n",cols);
+    const list=Array.from({length:n},()=>el("b"));box.append(...list);row.append(el("span",name),box);$("board").append(row);return list;
+  });
+}
+function paint(fresh){
+  const live=drawing();
+  const current=live?DRAW_ORDER.find(i=>shown[i].some(v=>v===null)):undefined;
+  const picks=demoStep===null&&pred&&pred.target===boardDay?pred.modes[mode].numbers:[];
+  cells.forEach((list,i)=>list.forEach((b,j)=>{
+    const v=shown[i][j],digits=PRIZES[i][2];
+    b.classList.toggle("spin",v===null&&i===current);
+    b.classList.toggle("wait",v===null&&i!==current);
+    b.classList.toggle("hit",v!==null&&picks.includes(v.slice(-2)));
+    if(v!==null){ if(b.textContent!==v){b.textContent=v;if(fresh){b.classList.remove("new");void b.offsetWidth;b.classList.add("new")}} }
+    else if(i!==current) b.textContent="•".repeat(digits);
+  }));
+  $("live").classList.toggle("on",live);
+}
+setInterval(()=>{                              // tumbling digits for the prize being drawn
+  document.querySelectorAll(".cells b.spin").forEach(b=>{
+    const i=cells.findIndex(l=>l.includes(b));
+    b.textContent=Array.from({length:PRIZES[i][2]},()=>Math.floor(Math.random()*10)).join("");
+  });
+},70);
+
+function note(){
+  const d=boardDay?vn(boardDay):"";
+  let t;
+  if(demoStep!==null) t=`CHẠY THỬ bằng kết quả đã có của ngày ${d}, không phải đang quay.`;
+  else if(feedFailed) t="Chưa lấy được kết quả từ nguồn. Đang thử lại.";
+  else if(drawing()) t=minuteNow()<18*60+15?"Sắp quay lúc 18:15.":`Đang quay ngày ${vn(vnToday())}, giải nào có sẽ hiện ngay.`;
+  else if(!boardDay) t="Đang tải bảng kết quả…";
+  else t=`Kết quả ngày ${d}.`+(boardDay<vnToday()&&minuteNow()<18*60+14?" Bảng tự quay trực tiếp lúc 18:15.":"");
+  $("livenote").textContent=t;
+}
+function apply(feed){
+  latestFeed=feed; if(demoStep!==null) return;
+  if(inWindow()&&feed.date!==vnToday()){        // source still shows the previous draw: wait for today's
+    if(boardDay!==vnToday()){boardDay=vnToday();shown=emptyBoard()}
+  }else{
+    const fresh=boardDay===feed.date;
+    if(!fresh){boardDay=feed.date;shown=emptyBoard()}
+    shown=feed.prizes; paint(fresh); note(); return;
+  }
+  paint(false); note();
+}
+// The source's script runs inside a sandboxed frame, so it cannot touch this page; only digits come back.
+function makeFeed(){
+  const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-scripts"); f.hidden=true; f.title="nguồn kết quả";
+  f.srcdoc=`<script>
+var h="",o={html:function(){return o},append:function(x){h+=x;return o},css:function(){return o},val:function(){return "mien-bac"},height:function(){return o}};
+function $(){return o} var bgcolor="",titlecolor="",dbcolor="",fsize="",kqwidth="";
+function read(){
+  var d=new DOMParser().parseFromString(h,"text/html"),day=(d.querySelector("td.ngay")||{}).textContent||"";
+  var m=day.match(/(\\d\\d)\\/(\\d\\d)\\/(\\d{4})/); if(!m) return parent.postMessage({kq:1,error:1},"*");
+  var c=["giaidb","giai1","giai2","giai3","giai4","giai5","giai6","giai7"];
+  parent.postMessage({kq:1,date:m[3]+"-"+m[2]+"-"+m[1],rows:c.map(function(k){var e=d.querySelector("td."+k);return e?e.textContent.split("-"):[]})},"*");
+}
+onmessage=function(){
+  h=""; var s=document.createElement("script"); s.src="https://www.minhngoc.net.vn/getkqxs/mien-bac.js?t="+Date.now();
+  s.onload=function(){s.remove();read()}; s.onerror=function(){s.remove();parent.postMessage({kq:1,error:1},"*")}; document.body.appendChild(s);
+};
+parent.postMessage({kq:1,ready:1},"*");
+<\/script><body></body>`;
+  document.body.append(f); return f;
+}
+function poll(){lastPoll=Date.now();feedFrame.contentWindow.postMessage("go","*")}
+addEventListener("message",e=>{
+  if(!feedFrame||e.source!==feedFrame.contentWindow||!e.data||e.data.kq!==1) return;
+  const d=e.data;
+  if(d.ready) return poll();
+  if(d.error||!/^\d{4}-\d\d-\d\d$/.test(d.date)){feedFailed=true;note();return}
+  feedFailed=false;
+  const prizes=PRIZES.map(([,n,digits],i)=>Array.from({length:n},(_,j)=>{
+    const v=String((d.rows[i]||[])[j]||"").trim(); return new RegExp(`^\\d{${digits}}$`).test(v)?v:null}));
+  $("demo").hidden=!complete(prizes);
+  apply({date:d.date,prizes});
+});
+$("demo").onclick=()=>{
+  if(demoStep!==null) return stopDemo();
+  const src=latestFeed; boardDay=src.date; shown=emptyBoard(); demoStep=0;
+  const order=DRAW_ORDER.flatMap(i=>src.prizes[i].map((v,j)=>[i,j,v]));
+  $("demo").textContent="Dừng xem thử"; paint(false); note();
+  const next=()=>{
+    if(demoStep===null) return;
+    const [i,j,v]=order[demoStep]; shown[i][j]=v; demoStep++; paint(true);
+    if(demoStep<order.length) demoTimer=setTimeout(next,900); else demoTimer=setTimeout(stopDemo,2500);
+  };
+  demoTimer=setTimeout(next,1500);
+};
+let demoTimer=null;
+function stopDemo(){
+  clearTimeout(demoTimer); demoStep=null; boardDay=null; shown=emptyBoard();
+  $("demo").textContent="Xem thử hiệu ứng"; if(latestFeed) apply(latestFeed);
+}
+buildBoard(); paint(false); note(); feedFrame=makeFeed();
+setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
+  if(document.hidden||demoStep!==null) return;
+  const wait=drawing()||feedFailed?POLL_MS:600000;
+  if(Date.now()-lastPoll>=wait) poll();
+  paint(false); note();
+},1000);
 drawTabs();drawResult();
 if(STATIC){$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
 else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHistory()}
