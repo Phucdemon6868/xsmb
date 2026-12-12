@@ -1,0 +1,9 @@
+seed: 20261212
+splits:
+  warmup_draws: 365
+  train_end: "2021-12-31"
+  valid_end: "2023-12-31"   # test = everything after this, touched once
+refit_every_draws: 91
+monte_carlo: 10000
+null_simulations: 200
+remote_csv: https://raw.githubusercontent.com/khiemdoan/vietnam-lottery-xsmb-analysis/refs/heads/main/data/xsmb.csv

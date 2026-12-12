@@ -1,0 +1,40 @@
+name: du-doan
+on:
+  schedule:
+    - cron: "17 1,4,7,10,13,22 * * *"   # UTC = 08:17 11:17 14:17 17:17 20:17 05:17 giờ Việt Nam
+  workflow_dispatch:
+  push:
+    paths: ["data/raw/manual_updates.csv", "web/**", "src/**", "build_site.py", ".github/workflows/**"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: du-doan
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python build_site.py
+      - name: Lưu dữ liệu và lịch sử dự đoán
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/history.json data/raw
+          git diff --cached --quiet || (git commit -m "cap nhat du lieu" && git push)
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

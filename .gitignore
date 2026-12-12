@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.nbc
+*.nbi
+*.so
+*.log
+data/processed/
+data/history.sqlite
+site/

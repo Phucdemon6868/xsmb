@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+lightgbm
+xgboost
+catboost
+PyYAML
+fastapi
+uvicorn
+pytest
+numba

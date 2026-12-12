@@ -1,0 +1,2722 @@
+{
+ "prediction_date": "2026-12-13",
+ "data_cutoff": "2026-12-12",
+ "model_version": "xsmb-1.0",
+ "model": "baseline_theoretical",
+ "research_model": "ensemble",
+ "model_validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+ "baseline_probability": 0.23765728565289646,
+ "probability_at_least_twice": 0.029745636285504556,
+ "probability_special_last2": 0.01,
+ "structural_probability": 0.23813028770209088,
+ "expected_count": 0.27,
+ "windows": [
+  7,
+  14,
+  30
+ ],
+ "data_confidence": "nguồn GitHub + kỳ mới nhất từ web; đối chiếu chéo theo mẫu, không phải toàn bộ",
+ "test_log_loss": 0.5489280715513691,
+ "numbers": [
+  {
+   "rank": 1,
+   "number": "19",
+   "frequency_7": 4,
+   "frequency_14": 10,
+   "frequency_30": 13,
+   "days_since_last": 0,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.27864674180078636,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 6,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24346299469470978,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24606987833976746,
+    "long_run_ci95": [
+     0.23124945532827001,
+     0.25042593734188706
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/10/13 nháy; vắng 0 kỳ; 6 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 2,
+   "number": "49",
+   "frequency_7": 6,
+   "frequency_14": 8,
+   "frequency_30": 13,
+   "days_since_last": 0,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.26110288215166355,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24344408512115479,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2443753331899643,
+    "long_run_ci95": [
+     0.23383192261407396,
+     0.253079072150324
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 6/8/13 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 3,
+   "number": "08",
+   "frequency_7": 5,
+   "frequency_14": 6,
+   "frequency_30": 12,
+   "days_since_last": 0,
+   "score_7": 0.26883858472233313,
+   "score_14": 0.26110288215166355,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.243291974067688,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24717853963375092,
+    "long_run_ci95": [
+     0.22763482793775822,
+     0.2467107218004617
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 5/6/12 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 4,
+   "number": "31",
+   "frequency_7": 5,
+   "frequency_14": 6,
+   "frequency_30": 10,
+   "days_since_last": 0,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 6,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24244806170463562,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2443753331899643,
+    "long_run_ci95": [
+     0.22957111476821934,
+     0.24870113654068116
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 5/6/10 nháy; vắng 0 kỳ; 6 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 5,
+   "number": "04",
+   "frequency_7": 6,
+   "frequency_14": 11,
+   "frequency_30": 16,
+   "days_since_last": 2,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.2874186716253478,
+   "score_30": 0.28281329665607424,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.242393359541893,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2465912401676178,
+    "long_run_ci95": [
+     0.2317659096472934,
+     0.25095660344171183
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 6/11/16 nháy; vắng 2 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 6,
+   "number": "42",
+   "frequency_7": 4,
+   "frequency_14": 6,
+   "frequency_30": 9,
+   "days_since_last": 1,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.26110288215166355,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24182236194610596,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2443753331899643,
+    "long_run_ci95": [
+     0.2263441259084962,
+     0.24538362278260326
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/6/9 nháy; vắng 1 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 7,
+   "number": "71",
+   "frequency_7": 4,
+   "frequency_14": 6,
+   "frequency_30": 9,
+   "days_since_last": 1,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.26110288215166355,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2417157143354416,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2443753331899643,
+    "long_run_ci95": [
+     0.22802206291571053,
+     0.2471088271366455
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/6/9 nháy; vắng 1 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 8,
+   "number": "93",
+   "frequency_7": 4,
+   "frequency_14": 7,
+   "frequency_30": 10,
+   "days_since_last": 0,
+   "score_7": 0.25949279032980976,
+   "score_14": 0.269874811976225,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 10,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24164827167987823,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2452913224697113,
+    "long_run_ci95": [
+     0.2337027876626339,
+     0.25294642699705194
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/7/10 nháy; vắng 0 kỳ; 10 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 9,
+   "number": "69",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 10,
+   "days_since_last": 3,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24064241349697113,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24413089454174042,
+    "long_run_ci95": [
+     0.21950551835694732,
+     0.23834788478441393
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/10 nháy; vắng 3 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 10,
+   "number": "66",
+   "frequency_7": 5,
+   "frequency_14": 6,
+   "frequency_30": 8,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2405598908662796,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24208641052246094,
+    "long_run_ci95": [
+     0.23576909231729942,
+     0.2550686040177791
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 5/6/8 nháy; vắng 0 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 11,
+   "number": "11",
+   "frequency_7": 3,
+   "frequency_14": 3,
+   "frequency_30": 8,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.240512415766716,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24265649914741516,
+    "long_run_ci95": [
+     0.22970021048282238,
+     0.24883382093079018
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/3/8 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 12,
+   "number": "38",
+   "frequency_7": 3,
+   "frequency_14": 5,
+   "frequency_30": 7,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.240433469414711,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24181227385997772,
+    "long_run_ci95": [
+     0.2404194018225112,
+     0.2598423782822008
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/5/7 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 13,
+   "number": "32",
+   "frequency_7": 3,
+   "frequency_14": 5,
+   "frequency_30": 13,
+   "days_since_last": 2,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.26742868127145886,
+   "pattern_score": 5,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24033723771572113,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24186883866786957,
+    "long_run_ci95": [
+     0.23189502629317538,
+     0.2510892669005419
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/5/13 nháy; vắng 2 kỳ; 5 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 14,
+   "number": "56",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 7,
+   "days_since_last": 2,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.24008046090602875,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.22763482793775822,
+     0.2467107218004617
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/7 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 15,
+   "number": "78",
+   "frequency_7": 5,
+   "frequency_14": 6,
+   "frequency_30": 11,
+   "days_since_last": 1,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23991478979587555,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.22918383505201667,
+     0.24830307594274775
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 5/6/11 nháy; vắng 1 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 16,
+   "number": "48",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 11,
+   "days_since_last": 1,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2399016171693802,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24164091050624847,
+    "long_run_ci95": [
+     0.22879656649189564,
+     0.24790500418873265
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/11 nháy; vắng 1 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 17,
+   "number": "53",
+   "frequency_7": 3,
+   "frequency_14": 6,
+   "frequency_30": 10,
+   "days_since_last": 1,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23989062011241913,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.2260860005420695,
+     0.24511818793960588
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/6/10 nháy; vắng 1 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 18,
+   "number": "26",
+   "frequency_7": 4,
+   "frequency_14": 5,
+   "frequency_30": 10,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23981976509094238,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.22647319047487766,
+     0.24551633832093386
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/5/10 nháy; vắng 0 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 19,
+   "number": "05",
+   "frequency_7": 3,
+   "frequency_14": 3,
+   "frequency_30": 5,
+   "days_since_last": 2,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2398066222667694,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.22686039169803596,
+     0.2459144774119117
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/3/5 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 20,
+   "number": "33",
+   "frequency_7": 3,
+   "frequency_14": 5,
+   "frequency_30": 10,
+   "days_since_last": 1,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23976068198680878,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24157656729221344,
+    "long_run_ci95": [
+     0.2272476041921121,
+     0.24631260523197168
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/5/10 nháy; vắng 1 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 21,
+   "number": "63",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 10,
+   "days_since_last": 2,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23949694633483887,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24092265963554382,
+    "long_run_ci95": [
+     0.23163679422718103,
+     0.2508239387571122
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/10 nháy; vắng 2 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 22,
+   "number": "81",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 5,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23947358131408691,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24188384413719177,
+    "long_run_ci95": [
+     0.2272476041921121,
+     0.24631260523197168
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/5 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 23,
+   "number": "29",
+   "frequency_7": 3,
+   "frequency_14": 6,
+   "frequency_30": 13,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2393258512020111,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24066302180290222,
+    "long_run_ci95": [
+     0.23279887707895172,
+     0.25201787684774984
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/6/13 nháy; vắng 1 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 24,
+   "number": "61",
+   "frequency_7": 2,
+   "frequency_14": 6,
+   "frequency_30": 12,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.26110288215166355,
+   "score_30": 0.26742868127145886,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2393178790807724,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24170102179050446,
+    "long_run_ci95": [
+     0.2294420202910858,
+     0.2485684509131027
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/6/12 nháy; vắng 1 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 25,
+   "number": "24",
+   "frequency_7": 4,
+   "frequency_14": 4,
+   "frequency_30": 11,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2392124980688095,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24244345724582672,
+    "long_run_ci95": [
+     0.23434847456334745,
+     0.2536096406198986
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/4/11 nháy; vắng 0 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 26,
+   "number": "45",
+   "frequency_7": 2,
+   "frequency_14": 2,
+   "frequency_30": 10,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23903495073318481,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24099750816822052,
+    "long_run_ci95": [
+     0.22156962553786957,
+     0.24047225927888433
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/2/10 nháy; vắng 1 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 27,
+   "number": "92",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 14,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.26742868127145886,
+   "pattern_score": 6,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23899775743484497,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24238771200180054,
+    "long_run_ci95": [
+     0.23421933475582835,
+     0.2534770003227057
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/14 nháy; vắng 0 kỳ; 6 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 28,
+   "number": "43",
+   "frequency_7": 3,
+   "frequency_14": 6,
+   "frequency_30": 9,
+   "days_since_last": 4,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2389577329158783,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23987741768360138,
+    "long_run_ci95": [
+     0.2335736539268738,
+     0.2528137806281
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/6/9 nháy; vắng 4 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 29,
+   "number": "01",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 9,
+   "days_since_last": 3,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23888669908046722,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2398359179496765,
+    "long_run_ci95": [
+     0.23241150512082615,
+     0.2516199084917393
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/9 nháy; vắng 3 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 30,
+   "number": "18",
+   "frequency_7": 4,
+   "frequency_14": 5,
+   "frequency_30": 6,
+   "days_since_last": 2,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23885789513587952,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23336628079414368,
+    "model_max": 0.24156877398490906,
+    "long_run_ci95": [
+     0.2273766775247727,
+     0.2464453120040231
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/5/6 nháy; vắng 2 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 31,
+   "number": "96",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23875947296619415,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23953968286514282,
+    "long_run_ci95": [
+     0.22970021048282238,
+     0.24883382093079018
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/7 nháy; vắng 0 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 32,
+   "number": "75",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 7,
+   "days_since_last": 2,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23852568864822388,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.239465594291687,
+    "long_run_ci95": [
+     0.23473590125745059,
+     0.2540075542399316
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/7 nháy; vắng 2 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 33,
+   "number": "88",
+   "frequency_7": 2,
+   "frequency_14": 5,
+   "frequency_30": 6,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23840731382369995,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24143390357494354,
+    "long_run_ci95": [
+     0.23486504591046897,
+     0.2541401896916253
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/5/6 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 34,
+   "number": "30",
+   "frequency_7": 2,
+   "frequency_14": 5,
+   "frequency_30": 9,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23839791119098663,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24212002754211426,
+    "long_run_ci95": [
+     0.2271185321096252,
+     0.2461798972097465
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/5/9 nháy; vắng 0 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 35,
+   "number": "13",
+   "frequency_7": 2,
+   "frequency_14": 2,
+   "frequency_30": 5,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 7,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.238337442278862,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24091319739818573,
+    "long_run_ci95": [
+     0.2272476041921121,
+     0.24631260523197168
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/2/5 nháy; vắng 0 kỳ; 7 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 36,
+   "number": "39",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 8,
+   "days_since_last": 6,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 5,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2383352816104889,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2421886920928955,
+    "long_run_ci95": [
+     0.2266022562957418,
+     0.2456490526047818
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/8 nháy; vắng 6 kỳ; 5 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 37,
+   "number": "16",
+   "frequency_7": 2,
+   "frequency_14": 6,
+   "frequency_30": 8,
+   "days_since_last": 2,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23833322525024414,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2402428686618805,
+    "long_run_ci95": [
+     0.22866747945425447,
+     0.24777231112166176
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/6/8 nháy; vắng 2 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 38,
+   "number": "76",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 9,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23832668364048004,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2398359626531601,
+    "long_run_ci95": [
+     0.2353816366132688,
+     0.2546707194076736
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/9 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 39,
+   "number": "95",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 10,
+   "days_since_last": 0,
+   "score_7": 0.2501469959372864,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23831896483898163,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23264020681381226,
+    "model_max": 0.24186372756958008,
+    "long_run_ci95": [
+     0.2353816366132688,
+     0.2546707194076736
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/10 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 40,
+   "number": "35",
+   "frequency_7": 3,
+   "frequency_14": 4,
+   "frequency_30": 10,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2383144646883011,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23918987810611725,
+    "long_run_ci95": [
+     0.2254407091301048,
+     0.2444545788280104
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/4/10 nháy; vắng 1 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 41,
+   "number": "82",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23826779425144196,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2389056235551834,
+    "long_run_ci95": [
+     0.2231179215857131,
+     0.2420653244875853
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/7 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 42,
+   "number": "97",
+   "frequency_7": 4,
+   "frequency_14": 7,
+   "frequency_30": 10,
+   "days_since_last": 5,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23824623227119446,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23878665268421173,
+    "long_run_ci95": [
+     0.2298293074341987,
+     0.24896650408412593
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 4/7/10 nháy; vắng 5 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 43,
+   "number": "73",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 8,
+   "days_since_last": 3,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23811818659305573,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23900848627090454,
+    "long_run_ci95": [
+     0.23099123553700998,
+     0.25016059692372306
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/8 nháy; vắng 3 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 44,
+   "number": "89",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 8,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2380375862121582,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24195463955402374,
+    "long_run_ci95": [
+     0.22415022091938555,
+     0.2431272659916092
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/8 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 45,
+   "number": "62",
+   "frequency_7": 1,
+   "frequency_14": 5,
+   "frequency_30": 10,
+   "days_since_last": 1,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2379511147737503,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2422121912240982,
+    "long_run_ci95": [
+     0.23873994510259083,
+     0.25811869364086465
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/5/10 nháy; vắng 1 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 46,
+   "number": "23",
+   "frequency_7": 2,
+   "frequency_14": 2,
+   "frequency_30": 9,
+   "days_since_last": 3,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23778867721557617,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23875874280929565,
+    "long_run_ci95": [
+     0.22789298334287808,
+     0.2469761266047659
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/2/9 nháy; vắng 3 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 47,
+   "number": "59",
+   "frequency_7": 2,
+   "frequency_14": 5,
+   "frequency_30": 8,
+   "days_since_last": 3,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.237735778093338,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24016112089157104,
+    "long_run_ci95": [
+     0.23486504591046897,
+     0.2541401896916253
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/5/8 nháy; vắng 3 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 48,
+   "number": "10",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 4,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23763421177864075,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2408231496810913,
+    "long_run_ci95": [
+     0.23279887707895172,
+     0.25201787684774984
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/4 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 49,
+   "number": "79",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 8,
+   "days_since_last": 0,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23761528730392456,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24043160676956177,
+    "long_run_ci95": [
+     0.23318626002033738,
+     0.25241583422050035
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/8 nháy; vắng 0 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 50,
+   "number": "09",
+   "frequency_7": 1,
+   "frequency_14": 2,
+   "frequency_30": 6,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23761340975761414,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24156330525875092,
+    "long_run_ci95": [
+     0.2302166057020206,
+     0.24936454613044015
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/2/6 nháy; vắng 5 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 51,
+   "number": "85",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 8,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23759713768959045,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23902834951877594,
+    "long_run_ci95": [
+     0.22802206291571053,
+     0.2471088271366455
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/8 nháy; vắng 1 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 52,
+   "number": "44",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 7,
+   "days_since_last": 3,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23754620552062988,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24101445078849792,
+    "long_run_ci95": [
+     0.23279887707895172,
+     0.25201787684774984
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/7 nháy; vắng 3 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 53,
+   "number": "68",
+   "frequency_7": 1,
+   "frequency_14": 5,
+   "frequency_30": 9,
+   "days_since_last": 1,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2375277429819107,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24054862558841705,
+    "long_run_ci95": [
+     0.23396105878052892,
+     0.253211716088581
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/5/9 nháy; vắng 1 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 54,
+   "number": "21",
+   "frequency_7": 3,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 1,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23752301931381226,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23932965099811554,
+    "long_run_ci95": [
+     0.22647319047487766,
+     0.24551633832093386
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/3/7 nháy; vắng 1 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 55,
+   "number": "55",
+   "frequency_7": 3,
+   "frequency_14": 6,
+   "frequency_30": 7,
+   "days_since_last": 2,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23752224445343018,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2402428686618805,
+    "long_run_ci95": [
+     0.22440830844403553,
+     0.24339273867638334
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 3/6/7 nháy; vắng 2 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 56,
+   "number": "51",
+   "frequency_7": 1,
+   "frequency_14": 1,
+   "frequency_30": 7,
+   "days_since_last": 2,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2373003512620926,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.2338559627532959,
+    "model_max": 0.24171994626522064,
+    "long_run_ci95": [
+     0.21499144419339644,
+     0.23369965528304337
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/1/7 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 57,
+   "number": "80",
+   "frequency_7": 2,
+   "frequency_14": 2,
+   "frequency_30": 5,
+   "days_since_last": 2,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23727215826511383,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23232759535312653,
+    "model_max": 0.23875874280929565,
+    "long_run_ci95": [
+     0.22156962553786957,
+     0.24047225927888433
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/2/5 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 58,
+   "number": "67",
+   "frequency_7": 1,
+   "frequency_14": 2,
+   "frequency_30": 9,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2370026707649231,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23906517028808594,
+    "long_run_ci95": [
+     0.22595693974347106,
+     0.24498546863349227
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/2/9 nháy; vắng 5 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 59,
+   "number": "02",
+   "frequency_7": 1,
+   "frequency_14": 1,
+   "frequency_30": 6,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 7,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23699510097503662,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.2341456115245819,
+    "model_max": 0.240249902009964,
+    "long_run_ci95": [
+     0.23034570759354833,
+     0.24949722434362442
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/1/6 nháy; vắng 0 kỳ; 7 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 60,
+   "number": "52",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 9,
+   "days_since_last": 2,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23699285089969635,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.24067597091197968,
+    "long_run_ci95": [
+     0.2380940537044859,
+     0.2574556845154094
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/9 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 61,
+   "number": "46",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 4,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23694418370723724,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23853036761283875,
+    "long_run_ci95": [
+     0.22673132337036778,
+     0.2457817656348678
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/7 nháy; vắng 4 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 62,
+   "number": "27",
+   "frequency_7": 2,
+   "frequency_14": 2,
+   "frequency_30": 3,
+   "days_since_last": 4,
+   "score_7": 0.24080120154476303,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.20589021973299726,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23694410920143127,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23268422484397888,
+    "model_max": 0.23875874280929565,
+    "long_run_ci95": [
+     0.224021179058147,
+     0.24299452774813574
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/2/3 nháy; vắng 4 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 63,
+   "number": "65",
+   "frequency_7": 2,
+   "frequency_14": 5,
+   "frequency_30": 13,
+   "days_since_last": 1,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.2751209889637665,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2369406670331955,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2413758933544159,
+    "long_run_ci95": [
+     0.22673132337036778,
+     0.2457817656348678
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/5/13 nháy; vắng 1 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 64,
+   "number": "74",
+   "frequency_7": 2,
+   "frequency_14": 4,
+   "frequency_30": 6,
+   "days_since_last": 3,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23690049350261688,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23883646726608276,
+    "long_run_ci95": [
+     0.22415022091938555,
+     0.2431272659916092
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/4/6 nháy; vắng 3 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 65,
+   "number": "41",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 6,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23687632381916046,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23879773914813995,
+    "long_run_ci95": [
+     0.23047481071838355,
+     0.24962990132350127
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/6 nháy; vắng 5 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 66,
+   "number": "98",
+   "frequency_7": 1,
+   "frequency_14": 2,
+   "frequency_30": 5,
+   "days_since_last": 4,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2368197739124298,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2397085428237915,
+    "long_run_ci95": [
+     0.2226018024613174,
+     0.2415343231931329
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/2/5 nháy; vắng 4 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 67,
+   "number": "70",
+   "frequency_7": 1,
+   "frequency_14": 5,
+   "frequency_30": 8,
+   "days_since_last": 2,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23631751537322998,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2402428686618805,
+    "long_run_ci95": [
+     0.23473590125745059,
+     0.2540075542399316
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/5/8 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 68,
+   "number": "94",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 6,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2362976372241974,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23909375071525574,
+    "long_run_ci95": [
+     0.23215326325953156,
+     0.2513545901436098
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/6 nháy; vắng 0 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 69,
+   "number": "72",
+   "frequency_7": 2,
+   "frequency_14": 3,
+   "frequency_30": 4,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.20589021973299726,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2362240105867386,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23964394629001617,
+    "long_run_ci95": [
+     0.23447761558323094,
+     0.2537422797047272
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 2/3/4 nháy; vắng 5 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 70,
+   "number": "58",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 5,
+   "days_since_last": 2,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23622030019760132,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23315881192684174,
+    "model_max": 0.2379177212715149,
+    "long_run_ci95": [
+     0.2242792640482617,
+     0.2432600029674451
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/5 nháy; vắng 2 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 71,
+   "number": "37",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 5,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23618179559707642,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23829053342342377,
+    "long_run_ci95": [
+     0.2253116546256582,
+     0.24432185322774494
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/5 nháy; vắng 0 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 72,
+   "number": "47",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 6,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23615267872810364,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23829053342342377,
+    "long_run_ci95": [
+     0.22595693974347106,
+     0.24498546863349227
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/6 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 73,
+   "number": "90",
+   "frequency_7": 1,
+   "frequency_14": 2,
+   "frequency_30": 4,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.20589021973299726,
+   "pattern_score": 5,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.236150324344635,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23419132828712463,
+    "model_max": 0.2394339144229889,
+    "long_run_ci95": [
+     0.22802206291571053,
+     0.2471088271366455
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/2/4 nháy; vắng 5 kỳ; 5 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 74,
+   "number": "77",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 5,
+   "days_since_last": 3,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22127483511761264,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2361120730638504,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.2382712960243225,
+    "long_run_ci95": [
+     0.2242792640482617,
+     0.2432600029674451
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/5 nháy; vắng 3 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 75,
+   "number": "12",
+   "frequency_7": 0,
+   "frequency_14": 5,
+   "frequency_30": 12,
+   "days_since_last": 7,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23604479432106018,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24077387154102325,
+    "long_run_ci95": [
+     0.23318626002033738,
+     0.25241583422050035
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/5/12 nháy; vắng 7 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 76,
+   "number": "60",
+   "frequency_7": 0,
+   "frequency_14": 3,
+   "frequency_30": 9,
+   "days_since_last": 10,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.235963374376297,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24125362932682037,
+    "long_run_ci95": [
+     0.22363406108767256,
+     0.24259630540447405
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/3/9 nháy; vắng 10 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 77,
+   "number": "99",
+   "frequency_7": 0,
+   "frequency_14": 1,
+   "frequency_30": 9,
+   "days_since_last": 7,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 8,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2359607219696045,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24218283593654633,
+    "long_run_ci95": [
+     0.2263441259084962,
+     0.24538362278260326
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/1/9 nháy; vắng 7 kỳ; 8 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 78,
+   "number": "28",
+   "frequency_7": 1,
+   "frequency_14": 1,
+   "frequency_30": 6,
+   "days_since_last": 0,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23590916395187378,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.2337595671415329,
+    "model_max": 0.23829053342342377,
+    "long_run_ci95": [
+     0.21640998021284968,
+     0.23516070041542259
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/1/6 nháy; vắng 0 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 79,
+   "number": "14",
+   "frequency_7": 0,
+   "frequency_14": 3,
+   "frequency_30": 10,
+   "days_since_last": 10,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23590274155139923,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24200227856636047,
+    "long_run_ci95": [
+     0.22905474429147843,
+     0.24817038659857393
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/3/10 nháy; vắng 10 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 80,
+   "number": "84",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 3,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23578579723834991,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23788756132125854,
+    "long_run_ci95": [
+     0.22828022579837365,
+     0.24737422446340646
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/7 nháy; vắng 3 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 81,
+   "number": "00",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 10,
+   "days_since_last": 2,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23575802147388458,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.234303817152977,
+    "model_max": 0.23844988644123077,
+    "long_run_ci95": [
+     0.2298293074341987,
+     0.24896650408412593
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/10 nháy; vắng 2 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 82,
+   "number": "22",
+   "frequency_7": 1,
+   "frequency_14": 1,
+   "frequency_30": 2,
+   "days_since_last": 6,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.1981979120406896,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23575466871261597,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23278076946735382,
+    "model_max": 0.23935864865779877,
+    "long_run_ci95": [
+     0.23447761558323094,
+     0.2537422797047272
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/1/2 nháy; vắng 6 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 83,
+   "number": "07",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 6,
+   "days_since_last": 4,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.24355902250254075,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23562179505825043,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23409117758274078,
+    "model_max": 0.23878665268421173,
+    "long_run_ci95": [
+     0.22440830844403553,
+     0.24339273867638334
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/6 nháy; vắng 4 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 84,
+   "number": "64",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 6,
+   "days_since_last": 8,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23550114035606384,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24028082191944122,
+    "long_run_ci95": [
+     0.23563993920993534,
+     0.25493597702043114
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/6 nháy; vắng 8 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 85,
+   "number": "36",
+   "frequency_7": 1,
+   "frequency_14": 2,
+   "frequency_30": 6,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23548312485218048,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23410552740097046,
+    "model_max": 0.24028469622135162,
+    "long_run_ci95": [
+     0.23628571679178192,
+     0.2555990999621448
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/2/6 nháy; vắng 5 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 86,
+   "number": "91",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 10,
+   "days_since_last": 11,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23544521629810333,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23991388082504272,
+    "long_run_ci95": [
+     0.2251826013822285,
+     0.24418912636646262
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/10 nháy; vắng 11 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 87,
+   "number": "03",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 4,
+   "days_since_last": 7,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23539875447750092,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.2330358624458313,
+    "model_max": 0.2406168282032013,
+    "long_run_ci95": [
+     0.22802206291571053,
+     0.2471088271366455
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/4 nháy; vắng 7 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 88,
+   "number": "40",
+   "frequency_7": 1,
+   "frequency_14": 5,
+   "frequency_30": 10,
+   "days_since_last": 6,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.2523309523271022,
+   "score_30": 0.25973637357915114,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2353411763906479,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23219949007034302,
+    "model_max": 0.2402428686618805,
+    "long_run_ci95": [
+     0.22763482793775822,
+     0.2467107218004617
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/5/10 nháy; vắng 6 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 89,
+   "number": "87",
+   "frequency_7": 1,
+   "frequency_14": 3,
+   "frequency_30": 6,
+   "days_since_last": 5,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23524150252342224,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23376262187957764,
+    "model_max": 0.2382148653268814,
+    "long_run_ci95": [
+     0.22853839365898407,
+     0.2476396168122201
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/3/6 nháy; vắng 5 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 90,
+   "number": "54",
+   "frequency_7": 0,
+   "frequency_14": 4,
+   "frequency_30": 7,
+   "days_since_last": 7,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23504406213760376,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.24000924825668335,
+    "long_run_ci95": [
+     0.2353816366132688,
+     0.2546707194076736
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/4/7 nháy; vắng 7 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 91,
+   "number": "06",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 8,
+   "days_since_last": 9,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23499678075313568,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23802359402179718,
+    "long_run_ci95": [
+     0.22492449868134629,
+     0.24392366885792072
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/8 nháy; vắng 9 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 92,
+   "number": "15",
+   "frequency_7": 0,
+   "frequency_14": 1,
+   "frequency_30": 7,
+   "days_since_last": 9,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 3,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23498456180095673,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.2391355335712433,
+    "long_run_ci95": [
+     0.2253116546256582,
+     0.24432185322774494
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/1/7 nháy; vắng 9 kỳ; 3 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 93,
+   "number": "20",
+   "frequency_7": 0,
+   "frequency_14": 3,
+   "frequency_30": 7,
+   "days_since_last": 8,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2346343696117401,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.2387440949678421,
+    "long_run_ci95": [
+     0.22853839365898407,
+     0.2476396168122201
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/3/7 nháy; vắng 8 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 94,
+   "number": "57",
+   "frequency_7": 1,
+   "frequency_14": 4,
+   "frequency_30": 9,
+   "days_since_last": 1,
+   "score_7": 0.23145540715223967,
+   "score_14": 0.23478709267797934,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23448029160499573,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23121128976345062,
+    "model_max": 0.2387288510799408,
+    "long_run_ci95": [
+     0.23008750504449144,
+     0.24923186668325725
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 1/4/9 nháy; vắng 1 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 95,
+   "number": "25",
+   "frequency_7": 0,
+   "frequency_14": 0,
+   "frequency_30": 5,
+   "days_since_last": 17,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.20847130320429513,
+   "score_30": 0.21358252742530495,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23439346253871918,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23230430483818054,
+    "model_max": 0.2440623641014099,
+    "long_run_ci95": [
+     0.22556976489483807,
+     0.24458730316798913
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/0/5 nháy; vắng 17 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 96,
+   "number": "86",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 7,
+   "days_since_last": 8,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.23665945050222803,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2343011498451233,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.2386947125196457,
+    "long_run_ci95": [
+     0.23163679422718103,
+     0.2508239387571122
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/7 nháy; vắng 8 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 97,
+   "number": "34",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 6,
+   "days_since_last": 8,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 4,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23422662913799286,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23878075182437897,
+    "long_run_ci95": [
+     0.22324695455267876,
+     0.24219807162533172
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/6 nháy; vắng 8 kỳ; 4 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 98,
+   "number": "83",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 9,
+   "days_since_last": 9,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.24435175819453572,
+   "pattern_score": 1,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23387855291366577,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23882712423801422,
+    "long_run_ci95": [
+     0.2256988219191288,
+     0.24472002624841047
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/9 nháy; vắng 9 kỳ; 1 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 99,
+   "number": "17",
+   "frequency_7": 0,
+   "frequency_14": 2,
+   "frequency_30": 10,
+   "days_since_last": 9,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.22601516285341794,
+   "score_30": 0.25204406588684347,
+   "pattern_score": 2,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.23384226858615875,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23920050263404846,
+    "long_run_ci95": [
+     0.22440830844403553,
+     0.24339273867638334
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/2/10 nháy; vắng 9 kỳ; 2 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  },
+  {
+   "rank": 100,
+   "number": "50",
+   "frequency_7": 0,
+   "frequency_14": 1,
+   "frequency_30": 7,
+   "days_since_last": 9,
+   "score_7": 0.2221096127597163,
+   "score_14": 0.21724323302885654,
+   "score_30": 0.22896714280992034,
+   "pattern_score": 0,
+   "baseline_probability": 0.23765728565289646,
+   "probability": 0.23765727877616882,
+   "research_score": 0.2335650473833084,
+   "expected_count": 0.27,
+   "probability_difference": 0.0,
+   "uncertainty": {
+    "model_min": 0.23312772810459137,
+    "model_max": 0.23794378340244293,
+    "long_run_ci95": [
+     0.21731276780911904,
+     0.2360903735521375
+    ]
+   },
+   "validation_status": "baseline: không mô hình nào vượt baseline có ý nghĩa trên tập test",
+   "explanation": "7/14/30 kỳ: 0/1/7 nháy; vắng 9 kỳ; 0 cầu vị trí đang thông >=3 kỳ trỏ về số này (không làm tăng xác suất)"
+  }
+ ]
+}
