@@ -58,7 +58,7 @@ th,td{padding:6px}
 #pbody label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #pbody input,#pbody select{font:inherit;font-size:16px;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 #pbody .primary{width:100%;margin-top:12px;padding:10px;background:var(--fg);border-color:var(--fg);color:#fff;font-weight:700}
-.pbar{display:flex;gap:8px;margin-top:12px}.pbar select{flex:1}.pbar button{white-space:nowrap}
+.pbar{display:flex;gap:8px;margin-top:12px}.pbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbar button{white-space:nowrap}
 .pbox{margin-top:14px}.pbox>strong+input{margin-top:8px}
 .pquick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pquick button{font-size:14px}
 .pbal{text-align:center;margin-top:14px}.pbal span{display:block;color:var(--mut);font-size:13px}.pbal strong{font-size:28px;font-variant-numeric:tabular-nums}
@@ -69,7 +69,7 @@ th,td{padding:6px}
 #pbody select{-webkit-appearance:none;appearance:none;width:auto;max-width:100%;min-height:44px;border:1px solid #d4d4d8;border-radius:999px;padding:9px 42px 9px 18px;font-size:16px;font-weight:500;cursor:pointer;text-overflow:ellipsis;
 background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%231c1c1e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 17px center/12px auto}
 #pbody select:hover{background-color:#f6f6f7}
-.pbar{justify-content:space-between;align-items:center}.pbar select{flex:0 1 auto}
+.pbar{justify-content:space-between;align-items:center}
 #livenote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><main>
 <section class="card">
@@ -318,21 +318,55 @@ drawTabs();drawResult();
 if(STATIC){$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
 else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHistory()}
 </script><script>
-// ---- practice play with virtual money, kept in this browser only ------------
+// ---- practice play with virtual money: one Google account per player ----------
 (function(){
 if(!STATIC) return;                       // needs results.json, which only the web build has
-const KEY="xsmb_play_v1", MIN=100000, MAX=1000000, CUTOFF=18*60+10, LO_PRICE=23000;
+const MIN=100000, MAX=1000000, CUTOFF=18*60+10, LO_PRICE=23000;
 const TYPES={lo:["Lô 2 số (bao lô)",1,2,80000], de:["Đề 2 số",1,2,99], de1:["Đề giải nhất",1,2,99], cang:["Đề 3 càng",1,3,980],
              x2:["Lô xiên 2",2,2,17], x3:["Lô xiên 3",3,2,65], x4:["Lô xiên 4",4,2,250]};  // name, numbers, digits, payout
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
 const signed=v=>(v>0?"+":"")+money(v);
-let memory=null,results={},type="lo",draft={nums:"",qty:""},message="";
-function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.accounts))return s}catch(e){}
-  return memory||{accounts:[],current:null};
+let results={},type="lo",draft={nums:"",qty:""},message="";
+// Each player owns one document, players/<uid>; the database rules block everyone else.
+const FB="https://www.gstatic.com/firebasejs/13.5.0/";
+const CONFIG={apiKey:"AIzaSyAPTQQiteFMRFyIRQ3z6U5CZ2fpOmrI-sI",authDomain:"xsmb-choi-thu.firebaseapp.com",projectId:"xsmb-choi-thu",
+  storageBucket:"xsmb-choi-thu.firebasestorage.app",messagingSenderId:"376247694617",appId:"1:376247694617:web:e3ea125e8419b4a43c4188"};
+let A,F,auth,db,user,player,stop=null,started=false,busy=false,broken="";   // user/player: undefined = still loading
+async function connect(){
+  if(started) return; started=true;
+  try{
+    const [core,au,fs]=await Promise.all(["app","auth","firestore"].map(m=>import(`${FB}firebase-${m}.js`)));
+    A=au;F=fs;const app=core.initializeApp(CONFIG);auth=A.getAuth(app);db=F.getFirestore(app);auth.languageCode="vi";
+    A.onAuthStateChanged(auth,u=>{
+      if(stop){stop();stop=null}
+      user=u;player=undefined;message="";broken="";draft={nums:"",qty:""};draw();
+      if(u) stop=F.onSnapshot(ref(),snap=>{player=snap.exists()?snap.data():null;draw();settle()},
+        ()=>{broken="Không đọc được dữ liệu. Kiểm tra mạng rồi tải lại trang.";draw()});
+    });
+  }catch(e){broken="Không tải được phần đăng nhập. Kiểm tra mạng rồi tải lại trang.";draw()}
 }
-function save(s){memory=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){message="Trình duyệt không cho lưu, số dư sẽ mất khi đóng trang."}}
-const account=s=>s.accounts.find(a=>a.name===s.current);
+const ref=()=>F.doc(db,"players",user.uid);
+// every change goes through a transaction, so two devices cannot spend or pay the same money twice
+async function change(edit){
+  if(busy||!user) return false; busy=true;let ok=false;
+  try{
+    const note=await F.runTransaction(db,async tx=>{
+      const snap=await tx.get(ref()),r=edit(snap.exists()?snap.data():null);
+      ok=!!r.data;if(r.data) tx.set(ref(),r.data);
+      return r.note||"";
+    });
+    message=note;
+  }catch(e){ok=false;message="Không lưu được. Kiểm tra mạng rồi thử lại."}
+  busy=false;draw();return ok;
+}
+function signIn(){
+  A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>{
+    if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request") return;
+    message=e.code==="auth/popup-blocked"?"Trình duyệt đang chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên rồi bấm lại."
+      :`Chưa đăng nhập được (${e.code||e.message}).`;
+    draw();
+  });
+}
 const betDay=()=>{const d=vnNow();if(minuteNow()>=CUTOFF)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
 
 // res: the 27 numbers in prize order, the special prize first
@@ -344,14 +378,18 @@ function win(bet,res){
   if(bet.type==="cang"){const h=res[0].slice(-3)===n;return{hits:h?1:0,win:h?bet.stake*rate:0}}
   const all=bet.nums.every(x=>two.includes(x));return{hits:all?1:0,win:all?bet.stake*rate:0};
 }
+const due=p=>!!p&&p.bets.some(b=>b.status==="wait"&&results[b.date]);
 function settle(){
-  const s=load();let changed=false;
-  s.accounts.forEach(a=>a.bets.forEach(b=>{
-    const res=results[b.date];
-    if(b.status!=="wait"||!res) return;
-    Object.assign(b,win(b,res),{status:"done"});a.balance+=b.win;changed=true;
-  }));
-  if(changed){save(s);draw()}
+  if(busy||!user||!due(player)) return;
+  change(p=>{
+    if(!due(p)) return {note:message};
+    p.bets.forEach(b=>{
+      const res=results[b.date];
+      if(b.status!=="wait"||!res) return;
+      Object.assign(b,win(b,res),{status:"done"});p.balance+=b.win;
+    });
+    return {data:p,note:message};
+  });
 }
 // a finished draw seen on the live board, only once the draw is certainly over
 window.onDraw=(date,flat)=>{if(date<vnToday()||(date===vnToday()&&minuteNow()>=18*60+40)){results[date]=results[date]||flat;settle()}};
@@ -389,20 +427,10 @@ function capitalPicker(title,done,extra){
   box.append(el("label",`Vốn (${money(MIN)} – ${money(MAX)})`),quick,amount,err,button("Bắt đầu",()=>{
     const v=Number(amount.value);
     if(!Number.isInteger(v)||v<MIN||v>MAX||v%1000){err.textContent=`Chọn vốn từ ${money(MIN)} đến ${money(MAX)}, chẵn nghìn.`;return}
-    err.textContent=done(v)||"";
+    done(v);
   },"primary"));
   return box;
 }
-function newAccount(){
-  const name=input("",{placeholder:"Tên tài khoản",maxLength:20});
-  return capitalPicker("Tạo tài khoản chơi thử",v=>{
-    const s=load(),n=name.value.trim();
-    if(!n) return "Nhập tên tài khoản.";
-    if(s.accounts.some(a=>a.name===n)) return "Tên này đã có.";
-    s.accounts.push({name:n,start:v,balance:v,bets:[]});s.current=n;adding=false;save(s);draw();
-  },name);
-}
-let adding=false;
 function betForm(a){
   const box=el("div",null,"pbox"),sel=el("select"),err=el("div",null,"perr"),info=el("div",null,"pinfo");
   Object.entries(TYPES).forEach(([id,t])=>{const o=el("option",t[0].replace(" (bao lô)",""));o.value=id;o.selected=id===type;sel.append(o)});
@@ -424,17 +452,20 @@ function betForm(a){
   qty.oninput=()=>{draft.qty=qty.value;err.textContent="";preview()};
   const day=betDay();
   box.append(el("label",`Loại cược · ${type==="lo"?"80.000đ/điểm/nháy":"1 ăn "+TYPES[type][3]}`),sel,el("label",digits===3?"Số (000–999)":"Số (00–99)"),nums,el("label",type==="lo"?"Số điểm lô (23.000đ/điểm)":"Tiền cược (đ)"),qty,info,err,
-    button(`Đặt cược cho ngày ${vn(day)}`,()=>{
+    button(`Đặt cược cho ngày ${vn(day)}`,async()=>{
       const p=parse(); if(p.error){err.textContent=p.error;return}
-      const s=load(),acc=account(s),today=betDay();
-      if(!acc) return;
-      if(today!==day){message="Đã qua 18:10, cược chuyển sang kỳ sau. Kiểm tra lại rồi đặt.";draw();return}
-      if(results[today]){err.textContent="Kỳ này đã có kết quả.";return}
-      if(p.stake>acc.balance){err.textContent="Không đủ số dư.";return}
-      acc.balance-=p.stake;
-      acc.bets.unshift({id:Date.now()+""+Math.random(),date:today,type,status:"wait",...p});
-      acc.bets=acc.bets.filter((b,i)=>b.status==="wait"||i<100);
-      draft={nums:"",qty:""};message="Đã đặt cược.";save(s);draw();
+      if(betDay()!==day){message="Đã qua 18:10, cược chuyển sang kỳ sau. Kiểm tra lại rồi đặt.";draw();return}
+      if(results[day]){err.textContent="Kỳ này đã có kết quả.";return}
+      if(p.stake>a.balance){err.textContent="Không đủ số dư.";return}
+      const bet={id:Date.now()+""+Math.random(),date:day,type,status:"wait",...p};
+      const ok=await change(acc=>{
+        if(!acc||bet.stake>acc.balance) return {note:"Không đủ số dư."};
+        if(betDay()!==day) return {note:"Đã qua 18:10, vé chưa được đặt."};
+        acc.balance-=bet.stake;acc.bets.unshift(bet);
+        acc.bets=acc.bets.filter((b,i)=>b.status==="wait"||i<100);
+        return {data:acc,note:"Đã đặt cược."};
+      });
+      if(ok){draft={nums:"",qty:""};draw()}
     },"primary"),el("div","Nhận cược đến 18:10 hằng ngày.","mut small"));
   preview();
   return box;
@@ -449,11 +480,12 @@ function betList(a){
                 el("div",`${vn(b.date)} · vốn ${money(b.stake)}${b.points?` (${b.points} điểm)`:""}`,"mut small"));
     if(b.status==="wait"){
       right.append(el("div","Chờ quay","mut"));
-      if(b.date>=betDay()) right.append(button("Huỷ",()=>{
-        const s=load(),acc=account(s),i=acc.bets.findIndex(x=>x.id===b.id);
-        if(i<0||acc.bets[i].status!=="wait"||b.date<betDay()) return draw();
-        acc.balance+=acc.bets[i].stake;acc.bets.splice(i,1);message="Đã huỷ vé, hoàn vốn.";save(s);draw();
-      }));
+      if(b.date>=betDay()) right.append(button("Huỷ",()=>change(acc=>{
+        const i=acc?acc.bets.findIndex(x=>x.id===b.id):-1;
+        if(i<0||acc.bets[i].status!=="wait"||b.date<betDay()) return {note:"Vé này không huỷ được nữa."};
+        acc.balance+=acc.bets[i].stake;acc.bets.splice(i,1);
+        return {data:acc,note:"Đã huỷ vé, hoàn vốn."};
+      })));
     }else{
       right.append(el("div",b.win?(b.type==="lo"?`Trúng ${b.hits} nháy`:"Trúng"):"Trượt",b.win?"pwin":"plose"),
                    el("div",signed(b.win-b.stake),b.win>b.stake?"pwin":"plose"));
@@ -463,36 +495,45 @@ function betList(a){
   return box;
 }
 function draw(){
-  const s=load(),a=account(s),body=$("pbody");body.replaceChildren();
+  const body=$("pbody");body.replaceChildren();
   if(message) body.append(el("div",message,"warn"));
-  if(s.accounts.length){
-    const bar=el("div",null,"pbar"),sel=el("select");
-    s.accounts.forEach(x=>{const o=el("option",x.name);o.value=x.name;o.selected=x.name===s.current;sel.append(o)});
-    sel.onchange=()=>{const t=load();t.current=sel.value;message="";adding=false;save(t);draw()};
-    bar.append(sel,button(adding?"Đóng":"+ Tài khoản",()=>{adding=!adding;draw()}));
-    body.append(bar);
+  if(broken){body.append(el("div",broken,"warn"));return}
+  if(user===undefined){body.append(el("div","Đang tải…","mut pbox"));return}
+  if(!user){
+    const box=el("div",null,"pbox plogin");
+    box.append(el("div","Đăng nhập để có tài khoản chơi riêng. Số dư và vé được lưu theo tài khoản, mở trên máy nào cũng thấy."),
+      button("Đăng nhập bằng Google",signIn,"primary"),
+      el("div","Đang mở trong Zalo hoặc Facebook thì hãy chuyển sang Chrome hoặc Safari.","mut small"));
+    body.append(box);return;
   }
-  if(!a||adding){body.append(newAccount());return}
+  const bar=el("div",null,"pbar");
+  bar.append(el("strong",user.displayName||user.email||"Người chơi"),button("Đăng xuất",()=>A.signOut(auth)));
+  body.append(bar);
+  if(player===undefined){body.append(el("div","Đang tải tài khoản…","mut pbox"));return}
+  if(!player){
+    body.append(capitalPicker("Chọn vốn để bắt đầu chơi",v=>change(p=>p?{}:{data:{start:v,balance:v,bets:[]}})));
+    return;
+  }
+  const a=player;
   const waiting=a.bets.filter(b=>b.status==="wait").reduce((t,b)=>t+b.stake,0),diff=a.balance+waiting-a.start;
   const head=el("div",null,"pbal");
   head.append(el("span","Số dư"),el("strong",money(a.balance)),
     el("div",`Vốn ${money(a.start)}${waiting?` · đang chờ ${money(waiting)}`:""} · lãi/lỗ ${signed(diff)}`,"mut small"));
   body.append(head);
   if(a.balance<1000&&!waiting){
-    body.append(capitalPicker("Đã hết vốn. Chọn vốn mới để chơi tiếp.",v=>{
-      const t=load(),acc=account(t);if(!acc||acc.balance>=1000)return;
-      acc.balance=acc.start=v;message="";save(t);draw();
-    }));
+    body.append(capitalPicker("Đã hết vốn. Chọn vốn mới để chơi tiếp.",v=>change(p=>{
+      if(!p||p.balance>=1000) return {};
+      p.balance=p.start=v;return {data:p};
+    })));
   }else if(a.balance>=1000) body.append(betForm(a));
   else body.append(el("div","Đã đặt hết vốn, chờ kết quả.","mut"));
   body.append(betList(a));
 }
 const open=button("Chơi thử (tiền ảo)",()=>{
   const card=$("play");card.hidden=!card.hidden;
-  if(!card.hidden){draw();card.scrollIntoView({behavior:"smooth"})}
+  if(!card.hidden){draw();connect();card.scrollIntoView({behavior:"smooth"})}
 });
 open.id="playbtn";$("go").after(open);
-addEventListener("storage",e=>{if(e.key===KEY&&!$("play").hidden)draw()});
 async function fetchResults(){
   try{const r=await fetch("results.json?t="+Date.now(),{cache:"no-store"});if(r.ok){Object.assign(results,await r.json());settle()}}catch(e){}
 }
