@@ -1,5 +1,5 @@
 """Collect, validate and preprocess XSMB draws."""
-import io, json, sqlite3, urllib.request, hashlib, logging
+import io, re, json, html, sqlite3, urllib.request, hashlib, logging
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -31,6 +31,27 @@ def update_remote(url):
         pd.concat([have, new]).to_csv(path, index=False)
     log.info("added %d draws", len(new))
     return len(new)
+
+
+def parse_backup(text):
+    """(date 'YYYY-MM-DD', 27 numbers in prize order) from the minhngoc widget script; raises if incomplete."""
+    text = html.unescape(text)
+    day = re.search(r'class="ngay">[^<]*?(\d\d)/(\d\d)/(\d{4})', text)
+    if not day:
+        raise ValueError("không thấy ngày quay")
+    numbers = []
+    for name, (_, count, width) in zip(["giaidb"] + [f"giai{i}" for i in range(1, 8)], GROUPS):
+        cell = re.search(rf'class="{name}">([^<]*)<', text)
+        values = [v.strip() for v in cell.group(1).split("-")] if cell else []
+        if len(values) != count or any(not re.fullmatch(rf"\d{{{width}}}", v) for v in values):
+            raise ValueError(f"{name} chưa đủ số")
+        numbers += values
+    return f"{day[3]}-{day[2]}-{day[1]}", numbers
+
+
+def fetch_backup(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    return parse_backup(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
 
 
 def validate(df):

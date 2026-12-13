@@ -7,3 +7,4 @@ refit_every_draws: 91
 monte_carlo: 10000
 null_simulations: 200
 remote_csv: https://raw.githubusercontent.com/khiemdoan/vietnam-lottery-xsmb-analysis/refs/heads/main/data/xsmb.csv
+backup_js: https://www.minhngoc.net.vn/getkqxs/mien-bac.js

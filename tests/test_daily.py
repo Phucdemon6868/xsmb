@@ -60,3 +60,30 @@ def test_history_is_append_only(tmp_path, monkeypatch):
 def test_manual_result_is_validated(bad):
     with pytest.raises(ValueError):
         daily.add_result("2026-12-01", bad)
+
+
+def feed(day, cells):
+    names = ["giaidb"] + [f"giai{i}" for i in range(1, 8)]
+    body = "".join(f'<td class="{n}">\t{" - ".join(c)}</td>' for n, c in zip(names, cells))
+    return f'<td class="ngay">\tNg&agrave;y: {day} </td>' + body
+
+
+def test_backup_source_parser_rejects_unfinished_draws():
+    cells = [["0" * w] * n for _, n, w in data.GROUPS]
+    day, numbers = data.parse_backup(feed("13/12/2026", cells))
+    assert day == "2026-12-13" and len(numbers) == 27 and numbers[-1] == "00"
+    cells[-1] = ["00", "00", "00", ""]                     # last prize not drawn yet
+    with pytest.raises(ValueError):
+        data.parse_backup(feed("13/12/2026", cells))
+
+
+def test_backup_adds_a_draw_only_after_it_is_over(monkeypatch):
+    added = []
+    last = data.load()[0].date.iat[-1].date()
+    nxt = last.fromordinal(last.toordinal() + 1)
+    monkeypatch.setattr(data, "fetch_backup", lambda url: (nxt.isoformat(), ["1"] * 27))
+    monkeypatch.setattr(daily, "add_result", lambda day, text: added.append(day))
+    for hour, minute, expected in ((18, 30, 0), (18, 45, 1)):
+        monkeypatch.setattr(daily, "now_vn", lambda: datetime(nxt.year, nxt.month, nxt.day, hour, minute, tzinfo=daily.VN))
+        daily.backup("x")
+        assert len(added) == expected

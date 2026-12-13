@@ -10,6 +10,7 @@ log = logging.getLogger("xsmb")
 ROOT = data.ROOT
 VN = timezone(timedelta(hours=7))          # Vietnam has no daylight saving
 DRAW_TIME = time(18, 15)
+SETTLED = time(18, 45)                     # the draw is over, the backup source can be trusted
 DB = ROOT / "data/history.sqlite"
 PRIZES = [("Giải đặc biệt", 1, 5), ("Giải nhất", 1, 5), ("Giải nhì", 2, 5), ("Giải ba", 6, 5),
           ("Giải tư", 4, 4), ("Giải năm", 6, 4), ("Giải sáu", 3, 3), ("Giải bảy", 4, 2)]
@@ -49,7 +50,29 @@ def update():
     except Exception as e:                                   # offline, source down, format changed
         log.exception("update failed")
         msg = f"Không tải được từ nguồn ({e})."
-    return msg
+    return msg + backup(cfg.get("backup_js"))
+
+
+def backup(url):
+    """When the main source is late, take the newest draw from a second one.
+    It is stored like a hand-typed row, so the main source overrides it once it catches up."""
+    if not url:
+        return ""
+    try:
+        df, _ = data.load()
+        now = now_vn()
+        due = now.date() if now.time() >= SETTLED else now.date() - timedelta(days=1)
+        if df.date.iat[-1].date() >= due:
+            return ""
+        day, numbers = data.fetch_backup(url)
+        if day <= df.date.iat[-1].strftime("%F") or day > due.isoformat():
+            return ""
+        add_result(day, " ".join(numbers))
+        log.info("added %s from the backup source", day)
+        return f" Đã lấy kỳ {day[8:]}/{day[5:7]} từ nguồn dự phòng."
+    except Exception:                                        # the backup must never stop the build
+        log.exception("backup source failed")
+        return ""
 
 
 def add_result(day, text):
