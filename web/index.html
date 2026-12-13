@@ -55,7 +55,8 @@ th,td{padding:6px}
 }
 #livenote{margin-top:8px}
 #aicopy{width:100%;margin-top:10px;padding:10px;font-weight:700}
-#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#modes button{padding:9px 0;font-size:14px;font-weight:700;white-space:nowrap}
+#playbtn{display:block;width:100%;margin-top:8px;padding:8px;font-size:14px;font-weight:700}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}#modes button{padding:9px 0;font-size:14px;font-weight:700;white-space:nowrap}
 #modes button[aria-pressed=true]{background:var(--soft);border-color:var(--fg)}
 .ainote{margin-top:8px;font-size:14px}
 #pbody label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
@@ -512,14 +513,15 @@ function betList(a){
 }
 function draw(){
   const body=$("pbody");body.replaceChildren();
-  $("ptitle").textContent=MODE[tab][1];$("pnote").textContent=MODE[tab][2];
+  const head_=user?MODE[tab]:["","CHƠI THỬ (tiền ảo)","Không dùng tiền thật."];
+  $("ptitle").textContent=head_[1];$("pnote").textContent=head_[2];
   $("aibody").hidden=!(user&&tab!=="me");
   if(message) body.append(el("div",message,"warn"));
   if(broken){body.append(el("div",broken,"warn"));return}
   if(user===undefined){body.append(el("div","Đang tải…","mut pbox"));return}
   if(!user){
     const box=el("div",null,"pbox plogin");
-    box.append(el("div","Đăng nhập để dùng 3 cách chơi: Tự chơi, AI tự chơi và Chuyên lô. Số dư và vé được lưu theo tài khoản của bạn."),
+    box.append(el("div","Đăng nhập để chơi thử. Số dư và vé được lưu theo tài khoản của bạn."),
       button("Đăng nhập bằng Google",signIn,"primary"),
       el("div","Đang mở trong Zalo hoặc Facebook thì hãy chuyển sang Chrome hoặc Safari.","mut small"));
     body.append(box);return;
@@ -527,6 +529,9 @@ function draw(){
   const bar=el("div",null,"pbar");
   bar.append(el("strong",user.displayName||user.email||"Người chơi"),button("Đăng xuất",()=>A.signOut(auth)));
   body.append(bar);
+  const modes=el("div");modes.id="modes";
+  Object.entries(MODE).forEach(([id,m])=>{const b=button(m[0],()=>{tab=id;message="";draw()});b.setAttribute("aria-pressed",id===tab);modes.append(b)});
+  body.append(modes);
   if(tab!=="me"){showAI(tab);return}
   if(player===undefined){body.append(el("div","Đang tải tài khoản…","mut pbox"));return}
   if(!player){
@@ -569,15 +574,11 @@ const MODE={me:["Tự chơi","TỰ CHƠI (tiền ảo)","Bạn tự chọn số.
   ai:["AI tự chơi","AI TỰ CHƠI (tiền ảo)","AI tự nghiên cứu cách chia vốn, tự ghi vé mỗi ngày trước 18:10 và tự chấm. Không dùng tiền thật."],
   lo:["Chuyên lô","CHUYÊN LÔ (tiền ảo)","AI chỉ đánh lô và lô xiên, tự chia vốn, có sổ riêng. Không dùng tiền thật."]};
 let tab="me";
-const modes=el("div");modes.id="modes";
-Object.entries(MODE).forEach(([id,m])=>{const b=button(m[0],()=>{
-  const card=$("play");
-  if(!card.hidden&&tab===id) card.hidden=true;
-  else{tab=id;message="";card.hidden=false;draw();connect();card.scrollIntoView({behavior:"smooth"})}
-  press();
-});b.dataset.mode=id;modes.append(b)});
-function press(){[...modes.children].forEach(b=>b.setAttribute("aria-pressed",!$("play").hidden&&b.dataset.mode===tab))}
-$("go").after(modes);press();
+const open=button("Chơi thử (tiền ảo)",()=>{
+  const card=$("play");card.hidden=!card.hidden;
+  if(!card.hidden){message="";draw();connect();card.scrollIntoView({behavior:"smooth"})}
+});
+open.id="playbtn";$("go").after(open);
 async function fetchResults(){
   try{const r=await fetch("results.json?t="+Date.now(),{cache:"no-store"});if(r.ok){Object.assign(results,await r.json());settle()}}catch(e){}
 }
