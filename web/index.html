@@ -405,7 +405,7 @@ function newAccount(){
 let adding=false;
 function betForm(a){
   const box=el("div",null,"pbox"),sel=el("select"),err=el("div",null,"perr"),info=el("div",null,"pinfo");
-  Object.entries(TYPES).forEach(([id,t])=>{const o=el("option",`${t[0]} · ${id==="lo"?"80.000đ/điểm/nháy":"1 ăn "+t[3]}`);o.value=id;o.selected=id===type;sel.append(o)});
+  Object.entries(TYPES).forEach(([id,t])=>{const o=el("option",t[0].replace(" (bao lô)",""));o.value=id;o.selected=id===type;sel.append(o)});
   const [,k,digits]=TYPES[type];
   const nums=input(draft.nums,{placeholder:["12","12 34","12 34 56","12 34 56 78"][k-1],inputMode:k>1?"text":"numeric"});
   if(digits===3) nums.placeholder="123";
@@ -423,7 +423,7 @@ function betForm(a){
   nums.oninput=()=>{draft.nums=nums.value;err.textContent="";preview()};
   qty.oninput=()=>{draft.qty=qty.value;err.textContent="";preview()};
   const day=betDay();
-  box.append(el("label","Loại cược"),sel,el("label",digits===3?"Số (000–999)":"Số (00–99)"),nums,el("label",type==="lo"?"Số điểm lô (23.000đ/điểm)":"Tiền cược (đ)"),qty,info,err,
+  box.append(el("label",`Loại cược · ${type==="lo"?"80.000đ/điểm/nháy":"1 ăn "+TYPES[type][3]}`),sel,el("label",digits===3?"Số (000–999)":"Số (00–99)"),nums,el("label",type==="lo"?"Số điểm lô (23.000đ/điểm)":"Tiền cược (đ)"),qty,info,err,
     button(`Đặt cược cho ngày ${vn(day)}`,()=>{
       const p=parse(); if(p.error){err.textContent=p.error;return}
       const s=load(),acc=account(s),today=betDay();
