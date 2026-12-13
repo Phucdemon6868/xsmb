@@ -22,7 +22,7 @@ MODES = ["Vốn cố định", "Vốn theo số dư", "Gấp thếp", "Tăng v�
 SELECTORS = {"random": "chọn ngẫu nhiên", "hot30": "số về nhiều 30 ngày", "hot200": "số về nhiều 200 ngày",
              "cold": "số gan lâu nhất", "repeat": "lô rơi hôm trước", "follow": "số hay theo sau",
              "ensemble": "kết hợp nhiều cách chọn"}
-PROFILES = {"safe": "Thận trọng", "balanced": "Cân bằng", "risky": "Liều", "lo": "Chuyên lô"}
+PROFILES = {"safe": "Thận trọng", "balanced": "Cân bằng", "risky": "Liều", "lo": "Chuyên lô", "lo_safe": "Chuyên lô thận trọng", "lo_risky": "Chuyên lô liều"}
 
 
 def lib():
@@ -141,13 +141,13 @@ class Lab:
 
 
 # ---------- genetic algorithm ----------------------------------------------------
-RANGE = {"safe": (0.005, 0.01), "balanced": (0.01, 0.03), "risky": (0.03, 0.2), "lo": (0.01, 0.03)}
+RANGE = {"safe": (0.005, 0.01), "balanced": (0.01, 0.03), "risky": (0.03, 0.2), "lo": (0.01, 0.03), "lo_safe": (0.005, 0.01), "lo_risky": (0.03, 0.2)}
 
 
 def lo_mix(g):
     """The lô-only player always splits between lô and lô xiên, and can afford both."""
     return len(g["legs"]) == 2 and g["legs"][0][0] == "lo" and g["legs"][1][0] in SIZE \
-        and all(buys(g["f"], leg) for leg in g["legs"])
+        and abs(sum(leg[2] for leg in g["legs"]) - 1) < 1e-9 and all(buys(g["f"], leg) for leg in g["legs"])
 
 
 def random_genes(rng, profile):
@@ -161,7 +161,7 @@ def random_genes(rng, profile):
     g = {"legs": legs, "f": float(math.exp(rng.uniform(math.log(lo), math.log(hi)))),
          "mode": int(rng.integers(5)), "mult": float(rng.uniform(1.3, 2.3)),
          "sl": float(rng.choice([1.0, 1.0, 0.3, 0.5, 0.8])), "tp": float(rng.choice([0, 0, 0.3, 1.0, 3.0]))}
-    if profile != "lo":
+    if not profile.startswith("lo"):
         return fix(g, rng)
     while not lo_mix(g):
         w = float(rng.uniform(0.3, 0.8))
@@ -201,14 +201,14 @@ def mutate(a, b, rng, profile):
         fresh = random_genes(rng, profile)
         key = ["legs", "f", "mode", "mult", "sl", "tp"][rng.integers(6)]
         child[key] = fresh[key]
-    if profile == "lo":
+    if profile.startswith("lo"):
         return child if lo_mix(child) else random_genes(rng, profile)
     return fix(child, rng)
 
 
 def fitness(profile, r):
     """What each risk profile wants, measured on fair draws over one year."""
-    if profile == "safe":       # keep the most money while still playing most days
+    if profile in ("safe", "lo_safe"):       # keep the most money while still playing most days
         return r["median"] / START - 5 * max(0, r["half"] - 0.02) - max(0, 330 - r["days"]) / 100
     if profile in ("balanced", "lo"):   # best chance of ending a year in profit, rarely losing everything
         return r["profit"] + 0.2 * r["median"] / START - 5 * max(0, r["ruin"] - 0.05) - 3 * max(0, r["half"] - 0.25) - max(0, 200 - r["days"]) / 100

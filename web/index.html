@@ -590,8 +590,8 @@ fetchResults();setInterval(()=>{if(!document.hidden)fetchResults()},600000);
 // ---- the AI player: reads auto.json, written by the daily build --------------
 (function(){
 if(!STATIC) return;
-const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều",lo:"Chuyên lô"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
-let data=null,key="balanced",view=null,failed=false,mode="",loaded=0;
+const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều",lo_safe:"Thận trọng",lo:"Cân bằng",lo_risky:"Liều"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
+let data=null,key="balanced",loKey="lo",view=null,failed=false,mode="",loaded=0;
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
 const num=(v,d=1)=>v.toLocaleString("vi-VN",{maximumFractionDigits:d});
 const percent=v=>v>0&&v<0.001?"<0,1%":num(v*100)+"%";
@@ -628,14 +628,13 @@ function draw(){
   const body=$("aibody");body.replaceChildren();
   if(!data){body.append(el("div",failed?"Chưa tải được dữ liệu AI. Thử lại sau ít phút.":"Đang tải…","mut pbox"));return}
   const R=data.research,only=mode==="lo";
-  const pick=only?"lo":key;
+  const keys=(only?["lo_safe","lo","lo_risky"]:["safe","balanced","risky"]).filter(k=>R.bots[k]);
+  const pick=only?loKey:key;
   if(!R.bots[pick]){body.append(el("div","Chưa có sổ cho mục này.","mut pbox"));return}
   const bot=data.bots[pick],plan=R.bots[pick],start=data.start;
-  if(!only){
-    const tabs=el("div",null,"tabs");
-    Object.entries(LABEL).filter(([k])=>k!=="lo"&&R.bots[k]).forEach(([k,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;draw()};tabs.append(b)});
-    body.append(tabs);
-  }
+  const tabs=el("div",null,"tabs");
+  keys.forEach(k=>{const b=el("button",LABEL[k]);b.setAttribute("aria-pressed",k===pick);b.onclick=()=>{if(only)loKey=k;else key=k;draw()};tabs.append(b)});
+  body.append(tabs);
 
   const done=bot.days.filter(d=>d.balance!=null),balance=done.length?done[done.length-1].balance:start;
   let peak=start,fall=0;done.forEach(d=>{peak=Math.max(peak,d.balance);fall=Math.max(fall,1-d.balance/peak)});
