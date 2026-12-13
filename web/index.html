@@ -289,34 +289,61 @@ function note(){
 function apply(feed){
   if(inWindow()&&feed.date!==vnToday()){        // source still shows the previous draw: wait for today's
     if(boardDay!==vnToday()){boardDay=vnToday();shown=emptyBoard()}
-  }else{
-    const fresh=boardDay===feed.date;
-    if(!fresh){boardDay=feed.date;shown=emptyBoard()}
-    shown=feed.prizes; paint(fresh); note(); return;
+    paint(false); note(); return;
   }
-  paint(false); note();
+  if(boardDay&&feed.date<boardDay) return;      // a late answer about an older draw
+  const fresh=boardDay===feed.date;
+  if(!fresh){boardDay=feed.date;shown=emptyBoard()}
+  // a number already on the board is never blanked by a source that lags behind
+  shown=feed.prizes.map((r,i)=>r.map((v,j)=>v??shown[i][j]));
+  paint(fresh); note();
 }
-// The source's script runs inside a sandboxed frame, so it cannot touch this page; only digits come back.
+// The source's scripts run inside a sandboxed frame, so they cannot touch this page; only digits come back.
+// During the draw: the live file the source's own live page reads. Otherwise (and if that fails): its result widget.
 function makeFeed(){
   const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-scripts"); f.hidden=true; f.title="nguồn kết quả";
   f.srcdoc=`<script>
 var h="",o={html:function(){return o},append:function(x){h+=x;return o},css:function(){return o},val:function(){return "mien-bac"},height:function(){return o}};
-function $(){return o} var bgcolor="",titlecolor="",dbcolor="",fsize="",kqwidth="";
-function read(){
-  var d=new DOMParser().parseFromString(h,"text/html"),day=(d.querySelector("td.ngay")||{}).textContent||"";
-  var m=day.match(/(\\d\\d)\\/(\\d\\d)\\/(\\d{4})/); if(!m) return parent.postMessage({kq:1,error:1},"*");
-  var c=["giaidb","giai1","giai2","giai3","giai4","giai5","giai6","giai7"];
-  parent.postMessage({kq:1,date:m[3]+"-"+m[2]+"-"+m[1],rows:c.map(function(k){var e=d.querySelector("td."+k);return e?e.textContent.split("-"):[]})},"*");
+function $(){return o} var bgcolor="",titlecolor="",dbcolor="",fsize="",kqwidth="",kqxs={};
+var HOSTS=[20,30,21],host=0,busy=false;
+function send(m){m.kq=1;parent.postMessage(m,"*")}
+function load(url,done){
+  var s=document.createElement("script"),over=false;
+  function end(ok){if(over)return;over=true;clearTimeout(t);s.remove();done(ok)}
+  var t=setTimeout(function(){end(false)},5000);
+  s.onload=function(){end(true)}; s.onerror=function(){end(false)}; s.src=url; document.body.appendChild(s);
 }
-onmessage=function(){
-  h=""; var s=document.createElement("script"); s.src="https://www.minhngoc.net.vn/getkqxs/mien-bac.js?t="+Date.now();
-  s.onload=function(){s.remove();read()}; s.onerror=function(){s.remove();parent.postMessage({kq:1,error:1},"*")}; document.body.appendChild(s);
+function live(done){
+  kqxs={};
+  load("https://server-live"+HOSTS[host]+".minhngoc.net.vn/xstt/js_m2.js?t="+Date.now(),function(ok){
+    if(!ok){host=(host+1)%HOSTS.length;return done(false)}
+    var mb=kqxs.mb,k=mb&&mb.kq&&mb.kq[String(mb.tinh).split(",")[0]];
+    if(!k||!mb.ntime) return done(false);
+    var rows=[0,1,2,3,4,5,6,7].map(function(i){var v=k[i];return v===undefined||v===null?[]:[].concat(v)});
+    send({date:new Date(mb.ntime*1000+7*36e5).toISOString().slice(0,10),rows:rows}); done(true);
+  });
+}
+function widget(done){
+  h="";
+  load("https://www.minhngoc.net.vn/getkqxs/mien-bac.js?t="+Date.now(),function(ok){
+    var d=new DOMParser().parseFromString(h,"text/html"),day=(d.querySelector("td.ngay")||{}).textContent||"";
+    var m=ok&&day.match(/(\\d\\d)\\/(\\d\\d)\\/(\\d{4})/);
+    if(!m){send({error:1});return done()}
+    var c=["giaidb","giai1","giai2","giai3","giai4","giai5","giai6","giai7"];
+    send({date:m[3]+"-"+m[2]+"-"+m[1],rows:c.map(function(k){var e=d.querySelector("td."+k);return e?e.textContent.split("-"):[]})}); done();
+  });
+}
+onmessage=function(e){
+  if(busy) return; busy=true;
+  function end(){busy=false}
+  if(e.data!=="live") return widget(end);
+  live(function(ok){ok?end():widget(end)});
 };
 parent.postMessage({kq:1,ready:1},"*");
 <\/script><body></body>`;
   document.body.append(f); return f;
 }
-function poll(){lastPoll=Date.now();feedFrame.contentWindow.postMessage("go","*")}
+function poll(){lastPoll=Date.now();feedFrame.contentWindow.postMessage(inWindow()?"live":"go","*")}
 addEventListener("message",e=>{
   if(!feedFrame||e.source!==feedFrame.contentWindow||!e.data||e.data.kq!==1) return;
   const d=e.data;
@@ -326,7 +353,7 @@ addEventListener("message",e=>{
   const prizes=PRIZES.map(([,n,digits],i)=>Array.from({length:n},(_,j)=>{
     const v=String((d.rows[i]||[])[j]||"").trim(); return new RegExp(`^\\d{${digits}}$`).test(v)?v:null}));
   apply({date:d.date,prizes});
-  if(window.onDraw&&complete(prizes)) onDraw(d.date,prizes.flat());
+  if(window.onDraw&&d.date===boardDay&&complete(shown)) onDraw(boardDay,shown.flat());
 });
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
