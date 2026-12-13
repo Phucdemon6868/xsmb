@@ -335,7 +335,7 @@ else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHist
 // ---- practice play with virtual money: one Google account per player ----------
 (function(){
 if(!STATIC) return;                       // needs results.json, which only the web build has
-const MIN=100000, MAX=1000000, CUTOFF=18*60+10, LO_PRICE=23000;
+const MIN=100000, MAX=10000000, CUTOFF=18*60+10, LO_PRICE=23000;
 const TYPES={lo:["Lô 2 số (bao lô)",1,2,80000], de:["Đề 2 số",1,2,99], de1:["Đề giải nhất",1,2,99], cang:["Đề 3 càng",1,3,980],
              x2:["Lô xiên 2",2,2,17], x3:["Lô xiên 3",3,2,65], x4:["Lô xiên 4",4,2,250]};  // name, numbers, digits, payout
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
@@ -440,7 +440,7 @@ function capitalPicker(title,done,extra){
   box.append(el("strong",title));
   if(extra) box.append(extra);
   const quick=el("div",null,"pquick");
-  [100000,200000,500000,1000000].forEach(v=>quick.append(button(money(v),()=>amount.value=v)));
+  [100000,500000,1000000,5000000,10000000].forEach(v=>quick.append(button(money(v),()=>amount.value=v)));
   box.append(el("label",`Vốn (${money(MIN)} – ${money(MAX)})`),quick,amount,err,button("Bắt đầu",()=>{
     const v=Number(amount.value);
     if(!Number.isInteger(v)||v<MIN||v>MAX||v%1000){err.textContent=`Chọn vốn từ ${money(MIN)} đến ${money(MAX)}, chẵn nghìn.`;return}
