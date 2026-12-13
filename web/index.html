@@ -90,6 +90,7 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 #aibody .tabs{display:flex;flex-wrap:nowrap;gap:6px;margin:12px 0}
 #aibody .tabs button{font-size:14px;white-space:nowrap;min-width:92px;padding:9px 18px;border:0;border-radius:999px}
 #aibody .tabs button[aria-pressed=true]{background:var(--soft);color:var(--fg)}
+#aibody .tight td{font-size:12px;padding:5px 2px}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -669,34 +670,79 @@ function riskTool(){
   calc();return d;
 }
 // the research room: everything the AI has tried, kept or thrown away
+function grid(list){
+  const wrap=el("div",null,"scroll"),table=el("table");
+  list.forEach(c=>{const r=el("tr");c.forEach(t=>r.append(el("td",t)));table.append(r)});
+  wrap.append(table);return wrap;
+}
+const compact=g=>{g.className="scroll tight";return g};
+const note=(box,text)=>box.append(el("div",text,"mut small"));
+const verdict=v=>v===null?"đang chờ":v?"đạt":"không đạt";
+const stamp=s=>`${s.slice(11,16)} ${short(s.slice(0,10))}`;
 function room(){
-  const d=fold("Phòng nghiên cứu của AI"),R=lab2,L=R.labels;
-  d.append(el("div","AI tự ghép 4 phần: chọn số, thời điểm và nuôi số, quản lý vốn, kiểm soát rủi ro. Mỗi lần trang cập nhật, nó tiến hóa thêm và không sửa sáu sổ đang khoá.","mut small"));
-  rows(d,[["Chiến thuật đã thử",num(R.tried,0)],["Vào kiểm định cuối",num(R.tests,0)],["Bị loại ở vòng giữa",num(R.rejected,0)],
-    ["Vượt Random đáng tin",num(R.passed,0),R.passed?"pwin":"plose"]]);
-  d.append(el("div",R.passed?"Có chiến thuật qua được vòng cuối. Vẫn phải chạy tiền ảo về sau mới được tin."
-    :"Chưa chiến thuật nào chứng minh được lợi thế. Điểm cao bên dưới vẫn là chưa đủ tin cậy.","warn"));
-  head(d,"Điểm cao nhất ở vòng cuối (thang 100)");
-  R.top.forEach(t=>d.append(item(`${Math.round(t.score*100)} điểm · ${t.passed?"đạt":"chưa đủ tin cậy"}`,[t.text,
-    `Cược 100.000đ nhận lại ${per100(t.edge)}, Random ${per100(t.random)} · p=${num(t.p,3)}`,`Sụt giảm ${percent(t.mdd)} · xác suất mất sạch ${percent(t.ruin)}`])));
-  d.append(el("div",`Điểm = kỳ vọng ${R.weights.expect*100}% · hơn Random ${R.weights.beat*100}% · ổn định ${R.weights.stable*100}% · ít sụt giảm ${R.weights.drawdown*100}% · ít mất sạch ${R.weights.ruin*100}% · đơn giản ${R.weights.simple*100}%`,"mut small"));
+  const d=fold("Phòng nghiên cứu của AI"),R=lab2,S=R.strategies,H=R.hypotheses,found=S.confirmed+H.confirmed;
+  note(d,"AI tự ghép giả thuyết và chiến thuật mới, nhớ những gì đã thử, và không đưa gì vào sáu sổ đang khoá.");
+  d.append(el("div",found?`Có ${found} phát hiện đứng được trên kỳ quay mới. Chưa đủ để đánh tiền thật.`
+    :"Chưa tìm được lợi thế thống kê đáng tin. Kết luận vẫn là không đánh.","warn"));
+  const last=R.history[0];
+  rows(d,[["Chạy gần nhất",last?stamp(last.at):"chưa có"],["Dữ liệu đến ngày",`${short(R.until)} (${num(R.draws,0)} kỳ)`],["Vòng nghiên cứu",num(R.rounds,0)],
+    ["Giả thuyết đã tạo",num(H.generated,0)],["Giả thuyết độc nhất",num(H.unique,0)],["Chiến thuật độc nhất",num(S.unique,0)]]);
+  head(d,"Số vượt qua từng vòng");
+  d.append(grid([["","Giả thuyết","Chiến thuật"],["Đã thử",num(H.unique,0),num(S.unique,0)],["Qua vòng học",num(H.stage1,0),"–"],
+    ["Qua vòng kiểm tra giữa",num(H.stage2,0),num(S.registered,0)],["Đạt trên kỳ quay mới",num(H.confirmed,0),num(S.confirmed,0)]]));
+  note(d,`Giả thuyết ít dữ liệu quá nên bỏ: ${num(H.small,0)}. Vượt ngưỡng đã hiệu chỉnh cho ${num(H.unique,0)} lần thử (trên toàn bộ lịch sử): ${H.strict}.`);
 
-  head(d,"Cách quản lý vốn: lô 1 số, 1% vốn, 1 năm (gấp ×2 tối đa 7 lần)");
-  R.money.forEach(m=>d.append(item(m.label,[`Đang lãi ${percent(m.win)} · từng mất nửa vốn ${percent(m.half)} · mất sạch ${percent(m.ruin)}`,
-    `Tổng cược ${million(m.staked*data.start)} · trung bình còn ${million(m.final*data.start)}`])));
+  const bias=fold("Dữ liệu có lệch khỏi ngẫu nhiên không?"),C=H.calibration,whole=C.rows[2];
+  note(bias,`Cùng ${num(C.batch,0)} giả thuyết, chạy trên dữ liệu thật và trên ${C.lotteries} bộ xổ số giả hoàn toàn công bằng. Đo ngày ${short(C.date)}.`);
+  bias.append(compact(grid([["Giả thuyết","Thật","Giả giữa","Giả max"],...C.rows.map((x,i)=>[["Qua vòng 1","Qua vòng 2","Lệch toàn lịch sử"][i],num(x.real,0),num(x.fair_mid,1),num(x.fair_max,0)])])));
+  bias.append(el("div",(whole.real>whole.fair_max?"Trên lịch sử cũ, dữ liệu thật lệch nhiều hơn cả các bộ giả, tức là có thể có lệch nhẹ. ":"Trên lịch sử, dữ liệu thật không khác các bộ giả. ")+
+    (C.rows[1].real>C.rows[1].fair_max?"Phần lệch còn giữ được ở giai đoạn sau.":"Nhưng không giả thuyết nào giữ được khi đi tiếp sang giai đoạn sau, nên chưa dùng để dự đoán được."),"small"));
+  head(bias,"100 số có ra đều không");
+  rows(bias,R.bias.map(x=>[`${x.label} (p=${num(x.pvalue,2)})`,x.pvalue<0.01?"có lệch":"đều"]));
+  head(bias,"Chưa về bao lâu thì dễ về hơn?");
+  bias.append(compact(grid([["Trạng thái","Về kỳ sau","Khoảng 95%","Mẫu"],...R.conditional.rows.map(x=>[x.label,num(x.p*100,1)+"%",`${num(x.lo*100,1)}–${num(x.hi*100,1)}%`,num(x.n,0)])])));
+  note(bias,`Xổ số công bằng là ${num(R.conditional.fair*100,1)}%. `+(R.conditional.rows.some(x=>x.pvalue<0.05)?"Có trạng thái lệch quá mức may rủi.":"Không trạng thái nào lệch quá mức may rủi (đã hiệu chỉnh cho 7 phép so)."));
+  d.append(bias);
 
-  head(d,"Nuôi số: xác suất nổ ít nhất 1 lần");
-  const wrap=el("div",null,"scroll"),table=el("table"),tr=c=>{const r=el("tr");c.forEach(t=>r.append(el("td",t)));table.append(r)};
-  tr(["","1 ngày","3 ngày","7 ngày","15 ngày"]);R.waiting.forEach(w=>tr([w.label,...w.days.map(percent)]));
-  wrap.append(table);d.append(wrap,el("div","Nuôi càng lâu càng dễ nổ, nhưng tiền bỏ ra cũng tăng theo số ngày nên tỷ lệ thu về không đổi.","mut small"));
-
-  [["method","Tốt nhất theo cách chọn số"],["money","Tốt nhất theo cách vào tiền"],["cycle","Tốt nhất theo chu kỳ nuôi"]].forEach(([f,title])=>{
-    head(d,title);
-    Object.entries(R.families[f]||{}).sort((a,b)=>b[1].edge-a[1].edge).forEach(([k,v])=>rows(d,[[L[f][k],per100(v.edge)]]));
+  const wait=fold("Đang chờ kỳ quay mới (kiểm định cuối)");
+  note(wait,`Đăng ký xong là khoá. Chỉ tính các kỳ quay sau ngày đăng ký, nên không tập kiểm định nào bị dùng lại.`);
+  S.forward.forEach(f=>{
+    const lines=[f.text,`Đăng ký ${short(f.date)} · vòng giữa nhận lại ${per100(f.valid.edge)}`];
+    if(f.now) lines.push(`Chọn số (tiền đều): ${per100(f.now.pick.back)}, khoảng ${per100(f.now.pick.lo)} – ${per100(f.now.pick.hi)}, Random ${per100(f.now.pick.random)}`,
+      `Cả quản lý vốn: ${per100(f.now.edge)}, Random ${per100(f.now.random)} · sụt giảm ${percent(f.now.mdd)}`,`Không đánh: giữ nguyên 100.000đ`);
+    wait.append(item(`Chiến thuật · ${f.now?f.now.days:0}/90 kỳ · ${verdict(f.verdict)}`,lines));
   });
-  d.append(el("div","Số tiền là phần nhận lại khi cược 100.000đ ở vòng giữa. Đã chọn lọc từ nhiều lần thử nên đẹp hơn thực tế. Số rất lớn thường chỉ do trúng đề một lần rồi dừng lãi.","mut small"));
-  head(d,"Mới bị loại");
-  R.failed.forEach(x=>d.append(item(x[1],[`Cược 100.000đ nhận lại ${per100(x[2])} · p=${num(x[3],3)}`])));
+  H.waiting.forEach(h=>wait.append(item(`Giả thuyết · ${num(h.n,0)}/${num(H.need,0)} mẫu · ${verdict(h.verdict)}`,[h.text,h.sign>0?"Dự đoán: về nhiều hơn ngẫu nhiên":"Dự đoán: về ít hơn ngẫu nhiên"])));
+  if(!S.forward.length&&!H.waiting.length) note(wait,"Chưa có gì qua được vòng giữa.");
+  d.append(wait);
+
+  const ideas=fold("Giả thuyết AI tự nghĩ, nổi bật nhất");
+  note(ideas,"Nhận lại khi cược 100.000đ lô vào các số thỏa điều kiện. Đánh bừa được 93.900đ, phải trên 100.000đ mới có lãi.");
+  H.best.forEach(x=>ideas.append(item(x.text,[`Nhận lại ${per100(x.back[0]/1e5)} (khoảng 95%: ${per100(x.back[1]/1e5)} – ${per100(x.back[2]/1e5)})`,
+    `${num(x.n,0)} mẫu · ${x.stage===2?"qua kiểm tra giữa":x.stage===1?"qua vòng học, trượt kiểm tra giữa":"trượt vòng học"}`])));
+  d.append(ideas);
+
+  const cash=fold("Gấp thếp và quản lý vốn");
+  note(cash,`Đánh 1 số lô mỗi ngày trong 1 năm, quay công bằng, ${num(R.money[0].replicas,0)} lượt mô phỏng. Lô 23.000đ một điểm, mỗi nháy trả 80.000đ. Trúng là tiền cược về mức đầu.`);
+  note(cash,"Cháy vốn: còn dưới một lần cược mức đầu. Thiếu tiền: số dư không đủ cho bậc gấp tiếp theo. Đứt chu kỳ: trượt 8 ngày liền.");
+  R.money.forEach(m=>cash.append(item(m.label,[`Cháy vốn ${percent(m.broke)} · từng mất nửa vốn ${percent(m.half)} · cuối năm đang lãi ${percent(m.win)}`,
+    ...(m.ladder?[`Gặp thiếu tiền ${percent(m.short)} · đứt chu kỳ đủ 8 bậc ${percent(m.failed)}`]:[]),
+    `Trung bình còn ${million(m.final*data.start)} · mỗi 100.000đ cược nhận lại ${per100(m.back)}`])));
+  note(cash,"Cách vào tiền đổi nguy cơ cháy vốn, không đổi số tiền nhận lại trên mỗi đồng cược.");
+  head(cash,"Nuôi số: xác suất nổ ít nhất 1 lần");
+  cash.append(grid([["","1 ngày","3 ngày","7 ngày","15 ngày"],...R.waiting.map(w=>[w.label,...w.days.map(percent)])]));
+  note(cash,"Đây là xác suất cộng dồn cả chu kỳ. Xác suất của riêng từng ngày không đổi.");
+  d.append(cash);
+
+  const log=fold("Lịch sử tiến hóa");
+  R.history.forEach(h=>log.append(item(`Vòng ${h.round} · ${stamp(h.at)}`,[`Mới: ${num(h.strategies,0)} chiến thuật, ${num(h.unique,0)} giả thuyết (${h.stage1} qua vòng học, ${h.stage2} qua kiểm tra giữa)`,
+    `Tốt nhất vòng này: ${h.best}`,...(h.changed.length?["Đổi so với đời trước: "+h.changed.join("; ")]:[]),...(h.registered?["Đăng ký theo dõi: "+h.registered]:[])])));
+  d.append(log);
+
+  const bin=fold("Đã loại");
+  note(bin,`${num(S.rejected,0)} chiến thuật trượt vòng giữa được lưu lại. ${S.old} chiến thuật thử ở bản trước dùng lại cùng một tập kiểm định nên không được công nhận.`);
+  S.failed.forEach(x=>bin.append(item(x[1],[`Cược 100.000đ nhận lại ${per100(x[2])} · p=${num(x[3],3)}`])));
+  d.append(bin);
   return d;
 }
 function draw(){
@@ -741,6 +787,7 @@ function draw(){
   const last=days[days.length-1];
   if(last){
     head(body,`Vé ngày ${short(last.date)}${last.counted?"":" (chỉ theo dõi ngầm)"}`);
+    if(last.made) note(body,`Tạo lúc ${stamp(last.made)}${last.data_until?` · AI chỉ dùng dữ liệu đến ${short(last.data_until)}`:""} · quay ngày ${short(last.date)}`);
     last.tickets.forEach(t=>rows(body,[[`${SHORT[t.type]} ${t.nums.join(" – ")}`,money(t.stake)+(last.done?` → ${money(t.win)}`:"")]]));
     const openDay=new Date(vnNow().getTime()+(24*60-(18*60+10))*60000).toISOString().slice(0,10);
     if(last.counted&&!last.done&&last.date===openDay){
@@ -779,7 +826,7 @@ function draw(){
   const tr=cells=>{const r=el("tr");cells.forEach(t=>r.append(el("td",t)));table.append(r)};
   tr(["",...names]);L.corr.forEach((row,i)=>tr([names[i],...row.map(v=>num(v,2))]));
   wrap.append(table);corr.append(wrap);body.append(corr,riskTool());
-  if(lab2) body.append(room());
+  if(lab2&&lab2.engine===2) body.append(room());
 
   const old=data.archive&&data.archive.bots;
   if(old){

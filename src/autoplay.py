@@ -245,7 +245,7 @@ def settle(state, results):
                 d["balance"] = d["before"] + net(d["tickets"])
 
 
-def record(state, numbers, target):
+def record(state, numbers, target, data_until=None):
     """Write tickets for `target` once. A stopped book keeps writing to its shadow record only."""
     for key, bot in state["bots"].items():
         days = bot["days"]
@@ -254,6 +254,7 @@ def record(state, numbers, target):
         c = state["config"]["books"][key]
         luck = np.random.default_rng(zlib.crc32(f"{target}:{key}".encode())).choice(100, 8, replace=False)
         days.append({"date": target, "made": datetime.now(timezone(timedelta(hours=7))).isoformat(timespec="seconds"),
+                     "data_until": data_until, "locked": state["config"]["locked"],      # where the numbers came from
                      "tickets": tickets(c, numbers), "random": tickets(c, [int(v) for v in luck]), "done": False,
                      "counted": not stopped(c, balance(days, "tickets", "counted")),
                      "rcounted": not stopped(c, balance(days, "random", "rcounted"))})
@@ -285,6 +286,7 @@ def update(path, df, cols, target, open_for_bets, today):
     if open_for_bets and target >= state["config"]["from"] and target not in results:
         if x is None:
             x, raw = features(two)
-        record(state, [int(v) for v in top8(x[-1:] @ np.array(state["config"]["weights"], np.float32))[0]], target)
+        record(state, [int(v) for v in top8(x[-1:] @ np.array(state["config"]["weights"], np.float32))[0]], target,
+               df.date.iloc[-1].strftime("%F"))
     path.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     return state
