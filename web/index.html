@@ -31,7 +31,7 @@ td:first-child,th:first-child{text-align:left}summary{cursor:pointer;font-weight
 textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .live-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}
-#days{display:flex;gap:6px;margin:10px 0 6px}#days button{padding:6px 14px;white-space:nowrap}#dpick{flex:1;min-width:0;width:auto;text-align:center}#days button:disabled{color:var(--off);cursor:default}
+#days{display:flex;align-items:center;gap:2px;margin:8px 0 4px}#days button{display:grid;place-items:center;height:34px;min-width:34px;padding:0;border:0;background:none;border-radius:8px;color:var(--fg)}#days button:hover:not(:disabled){background:var(--soft)}#days button:disabled{color:#c4c4c8;cursor:default}#days #dpick{width:auto;height:34px;padding:0 8px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:600}#days #dpick:hover{background:var(--soft)}#days #dlive{margin-left:auto;padding:0 10px;font-size:14px;font-weight:600}#days[hidden],#days [hidden]{display:none}
 .soon h2 i{background:#f0a500}
 .on h2 i{background:#d93025;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 .board{margin-top:12px;border:1px solid #c9c9ce;border-radius:10px;overflow:hidden}
@@ -110,7 +110,7 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 </section>
 <section class="card" id="live">
 <div class="live-head"><h2><i></i><span id="ltitle">TRỰC TIẾP XSMB</span></h2></div>
-<div id="days" hidden><button id="dprev" aria-label="Ngày trước">‹</button><input type="date" id="dpick" aria-label="Chọn ngày xem kết quả"><button id="dnext" aria-label="Ngày sau">›</button><button id="dlive" hidden>Trực tiếp</button></div>
+<div id="days" hidden><button id="dprev" aria-label="Ngày trước"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><input type="date" id="dpick" aria-label="Chọn ngày xem kết quả"><button id="dnext" aria-label="Ngày sau"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><button id="dlive" hidden>Trực tiếp</button></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
 </section>
