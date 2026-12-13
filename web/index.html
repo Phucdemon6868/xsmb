@@ -31,6 +31,8 @@ td:first-child,th:first-child{text-align:left}summary{cursor:pointer;font-weight
 textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .live-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}
+#days{display:flex;gap:6px;margin:10px 0 6px}#days button{padding:6px 14px;white-space:nowrap}#dpick{flex:1;min-width:0;width:auto;text-align:center}#days button:disabled{color:var(--off);cursor:default}
+.soon h2 i{background:#f0a500}
 .on h2 i{background:#d93025;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 .board{margin-top:12px;border:1px solid #c9c9ce;border-radius:10px;overflow:hidden}
 .prize{display:grid;grid-template-columns:78px 1fr;align-items:center;border-bottom:1px solid #c9c9ce;padding:9px 6px 9px 10px;gap:6px}.prize:last-child{border-bottom:0}.prize:nth-child(even){background:#f4f4f6}
@@ -107,7 +109,8 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <div id="aibody" hidden></div>
 </section>
 <section class="card" id="live">
-<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2></div>
+<div class="live-head"><h2><i></i><span id="ltitle">TRỰC TIẾP XSMB</span></h2></div>
+<div id="days" hidden><button id="dprev" aria-label="Ngày trước">‹</button><input type="date" id="dpick" aria-label="Chọn ngày xem kết quả"><button id="dnext" aria-label="Ngày sau">›</button><button id="dlive" hidden>Trực tiếp</button></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
 </section>
@@ -249,6 +252,10 @@ const minuteNow=()=>vnNow().getUTCHours()*60+vnNow().getUTCMinutes();
 const complete=b=>b.every(r=>r.every(v=>v!==null));
 const inWindow=()=>minuteNow()>=18*60+14&&minuteNow()<19*60+15;
 const drawing=()=>inWindow()&&!(boardDay===vnToday()&&complete(shown));
+const waitTime=()=>minuteNow()>=18*60&&minuteNow()<19*60+15;   // from 18:00 the board belongs to today's draw
+function turnToToday(){if(waitTime()&&boardDay!==vnToday()){boardDay=vnToday();shown=emptyBoard()}}
+let viewDay=null,archive={},fullArchive=false;                   // viewDay: a past date picked by the player
+const rowsOf=flat=>{let k=0;return PRIZES.map(([,n])=>Array.from({length:n},()=>flat?flat[k++]:null))};
 
 function buildBoard(){
   cells=PRIZES.map(([name,n,,cols],i)=>{
@@ -257,11 +264,12 @@ function buildBoard(){
   });
 }
 function paint(fresh){
-  const live=drawing();
-  const current=live?DRAW_ORDER.find(i=>shown[i].some(v=>v===null)):undefined;
-  const picks=pred&&pred.target===boardDay?pred.modes[mode].numbers:[];
+  const live=!viewDay&&drawing();
+  const board=viewDay?rowsOf(archive[viewDay]):shown;
+  const current=live?DRAW_ORDER.find(i=>board[i].some(v=>v===null)):undefined;
+  const picks=pred&&pred.target===(viewDay||boardDay)?pred.modes[mode].numbers:[];
   cells.forEach((list,i)=>list.forEach((b,j)=>{
-    const v=shown[i][j],digits=PRIZES[i][2];
+    const v=board[i][j],digits=PRIZES[i][2];
     b.classList.toggle("spin",v===null&&i===current);
     b.classList.toggle("wait",v===null&&i!==current);
     b.classList.toggle("hit",v!==null&&picks.includes(v.slice(-2)));
@@ -269,6 +277,11 @@ function paint(fresh){
     else if(i!==current) b.textContent="•".repeat(digits);
   }));
   $("live").classList.toggle("on",live);
+  $("live").classList.toggle("soon",!viewDay&&!live&&waitTime()&&!complete(shown));
+  $("ltitle").textContent=viewDay?"KẾT QUẢ XSMB":"TRỰC TIẾP XSMB";
+  $("dlive").hidden=!viewDay; $("dnext").disabled=!viewDay;
+  const day=viewDay||boardDay; if(day&&document.activeElement!==$("dpick")) $("dpick").value=day;
+  $("dpick").max=vnToday();
 }
 setInterval(()=>{                              // tumbling digits for the prize being drawn
   document.querySelectorAll(".cells b.spin").forEach(b=>{
@@ -280,24 +293,47 @@ setInterval(()=>{                              // tumbling digits for the prize 
 function note(){
   const d=boardDay?vn(boardDay).slice(0,5):"";
   let t;
+  if(viewDay){$("livenote").textContent=(archive[viewDay]?"Kết quả ":"Không có kết quả ngày ")+vn(viewDay);return}
   if(feedFailed) t="Chưa lấy được kết quả, đang thử lại.";
   else if(drawing()) t=minuteNow()<18*60+15?"Sắp quay lúc 18:15.":`Đang quay ${vn(vnToday()).slice(0,5)} · có giải là hiện`;
   else if(!boardDay) t="Đang tải bảng kết quả…";
+  else if(waitTime()&&boardDay===vnToday()&&!complete(shown)) t=`Chờ quay trực tiếp 18:15 · ${vn(boardDay).slice(0,5)}`;
   else t=`Kết quả ${d}`+(boardDay<vnToday()&&minuteNow()<18*60+14?" · Quay trực tiếp 18:15":"");
   $("livenote").textContent=t;
 }
 function apply(feed){
-  if(inWindow()&&feed.date!==vnToday()){        // source still shows the previous draw: wait for today's
-    if(boardDay!==vnToday()){boardDay=vnToday();shown=emptyBoard()}
-    paint(false); note(); return;
+  if(waitTime()&&feed.date!==vnToday()){        // source still shows the previous draw: wait for today's
+    turnToToday(); paint(false); note(); return;
   }
-  if(boardDay&&feed.date<boardDay) return;      // a late answer about an older draw
+  if(boardDay&&feed.date<boardDay&&shown.some(r=>r.some(v=>v!==null))) return;   // a late answer about an older draw
   const fresh=boardDay===feed.date;
   if(!fresh){boardDay=feed.date;shown=emptyBoard()}
   // a number already on the board is never blanked by a source that lags behind
   shown=feed.prizes.map((r,i)=>r.map((v,j)=>v??shown[i][j]));
-  paint(fresh); note();
+  paint(fresh&&!viewDay); note();
 }
+// ---- results of other days (published copy only) ----------------------------
+async function loadDays(all){
+  if(fullArchive||(!all&&Object.keys(archive).length)) return;
+  const r=await fetch((all?"results-all.json":"results.json")+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status);
+  archive=await r.json(); fullArchive=all;
+}
+async function showDay(pick){            // pick: a date, or -1 / +1 for the previous / next draw
+  try{
+    await loadDays(false);
+    const from=viewDay||boardDay||vnToday(),older=d=>d<Object.keys(archive)[0];
+    if(typeof pick==="string"?older(pick):pick<0&&!Object.keys(archive).some(d=>d<from)) await loadDays(true);
+    let day=pick;
+    if(pick===-1) day=Object.keys(archive).filter(d=>d<from).pop()||from;
+    if(pick===1) day=Object.keys(archive).find(d=>d>from)||null;
+    viewDay=day&&day<(boardDay||vnToday())?day:null;
+    paint(false); note();
+  }catch(e){$("livenote").textContent="Không tải được kết quả cũ, thử lại sau."}
+}
+$("dprev").onclick=()=>showDay(-1);
+$("dnext").onclick=()=>showDay(1);
+$("dlive").onclick=()=>{viewDay=null;paint(false);note()};
+$("dpick").onchange=e=>{if(e.target.value) showDay(e.target.value)};
 // The source's scripts run inside a sandboxed frame, so they cannot touch this page; only digits come back.
 // During the draw: the live file the source's own live page reads. Otherwise (and if that fails): its result widget.
 function makeFeed(){
@@ -358,12 +394,13 @@ addEventListener("message",e=>{
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
   if(document.hidden) return;
+  turnToToday();
   const wait=drawing()||feedFailed?POLL_MS:600000;
   if(Date.now()-lastPoll>=wait) poll();
   paint(false); note();
 },1000);
 drawTabs();drawResult();
-if(STATIC){$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
+if(STATIC){$("days").hidden=false;$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
 else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHistory()}
 </script><script>
 // ---- practice play with virtual money: one Google account per player ----------

@@ -69,8 +69,9 @@ def main():
         (out / "research.json").write_text(json.dumps(research.summary(state), ensure_ascii=False), encoding="utf-8")
     except Exception:
         logging.exception("research failed")
-    recent = {d: list(r) for d, r in zip(df.date.dt.strftime("%F")[-400:], df[draws.COLS].values[-400:])}
-    (out / "results.json").write_text(json.dumps(recent), encoding="utf-8")
+    every = {d: list(r) for d, r in zip(df.date.dt.strftime("%F"), df[draws.COLS].values)}
+    (out / "results.json").write_text(json.dumps(dict(list(every.items())[-400:])), encoding="utf-8")
+    (out / "results-all.json").write_text(json.dumps(every, separators=(",", ":")), encoding="utf-8")   # date picker
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     page = (ROOT / "web/index.html").read_text(encoding="utf-8")
     page = page.replace('<meta charset="utf-8">',
