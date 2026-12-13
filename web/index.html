@@ -32,7 +32,6 @@ textarea,input{font:inherit;width:100%;background:var(--bg);color:var(--fg);bord
 .live-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}
 .on h2 i{background:#d93025;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
-#demo{font-size:13px;padding:4px 12px}
 .board{margin-top:12px;border:1px solid #c9c9ce;border-radius:10px;overflow:hidden}
 .prize{display:grid;grid-template-columns:78px 1fr;align-items:center;border-bottom:1px solid #c9c9ce;padding:9px 6px 9px 10px;gap:6px}.prize:last-child{border-bottom:0}.prize:nth-child(even){background:#f4f4f6}
 .prize>span{color:#000;font-size:15px;font-weight:900}.db>span{color:#c5221f!important}.prize.db{background:#d6d6db}.db .cells b.wait{color:#9a9a9f!important}.db .cells b.spin{background:#fff}
@@ -42,14 +41,13 @@ h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border
 .cells b.new{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(1.35);background:#ffe9a8}100%{transform:none}}
 .cells b.hit{background:#ffe9a8}
 .db .cells b{font-size:26px;color:#c5221f}.db .cells b.spin{color:var(--off)}.db .cells b.wait{color:#c9c9ce}
-.tabs button,#demo,#go{touch-action:manipulation}summary{padding:4px 0}
+.tabs button,#go{touch-action:manipulation}summary{padding:4px 0}
 @media (max-width:520px){
 main{padding:8px 8px calc(32px + env(safe-area-inset-bottom))}
 .card{padding:14px 12px;border-radius:14px;margin-top:8px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.tabs button{padding:10px 0;font-size:15px}
 .nums{gap:10px;margin:10px 0 16px}.num{width:62px;height:62px;font-size:24px}
 #go{padding:13px;font-size:16px}
-#demo{padding:8px 12px}
 .board{margin:10px -4px 0}
 .prize{grid-template-columns:72px 1fr;padding:8px 4px 8px 8px;gap:4px}.prize>span{font-size:14px}
 .cells{gap:6px 2px}.cells b{letter-spacing:0}
@@ -65,7 +63,7 @@ th,td{padding:6px}
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
 </section>
 <section class="card" id="live">
-<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo">▶ Xem thử</button></div>
+<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
 </section>
@@ -200,13 +198,13 @@ const PRIZES=[["Đặc biệt",1,5,1],["Giải nhất",1,5,1],["Giải nhì",2,5
 const DRAW_ORDER=[1,2,3,4,5,6,7,0];          // G1 ... G7, the special prize last
 const POLL_MS=6000;                          // the source asks for at least 5 s between requests
 const emptyBoard=()=>PRIZES.map(p=>Array(p[1]).fill(null));
-let shown=emptyBoard(),boardDay=null,latestFeed=null,feedFrame=null,demoStep=null,lastPoll=0,feedFailed=false,cells=[];
+let shown=emptyBoard(),boardDay=null,feedFrame=null,lastPoll=0,feedFailed=false,cells=[];
 const vnNow=()=>new Date(Date.now()+7*3600e3);  // read with getUTC*
 const vnToday=()=>vnNow().toISOString().slice(0,10);
 const minuteNow=()=>vnNow().getUTCHours()*60+vnNow().getUTCMinutes();
 const complete=b=>b.every(r=>r.every(v=>v!==null));
 const inWindow=()=>minuteNow()>=18*60+14&&minuteNow()<19*60+15;
-const drawing=()=>demoStep!==null||(inWindow()&&!(boardDay===vnToday()&&complete(shown)));
+const drawing=()=>inWindow()&&!(boardDay===vnToday()&&complete(shown));
 
 function buildBoard(){
   cells=PRIZES.map(([name,n,,cols],i)=>{
@@ -217,7 +215,7 @@ function buildBoard(){
 function paint(fresh){
   const live=drawing();
   const current=live?DRAW_ORDER.find(i=>shown[i].some(v=>v===null)):undefined;
-  const picks=demoStep===null&&pred&&pred.target===boardDay?pred.modes[mode].numbers:[];
+  const picks=pred&&pred.target===boardDay?pred.modes[mode].numbers:[];
   cells.forEach((list,i)=>list.forEach((b,j)=>{
     const v=shown[i][j],digits=PRIZES[i][2];
     b.classList.toggle("spin",v===null&&i===current);
@@ -238,15 +236,13 @@ setInterval(()=>{                              // tumbling digits for the prize 
 function note(){
   const d=boardDay?vn(boardDay):"";
   let t;
-  if(demoStep!==null) t=boardDay?`CHẠY THỬ bằng kết quả đã có của ngày ${d}, không phải đang quay.`:"CHẠY THỬ bằng số ngẫu nhiên, không phải kết quả thật.";
-  else if(feedFailed) t="Chưa lấy được kết quả từ nguồn. Đang thử lại.";
+  if(feedFailed) t="Chưa lấy được kết quả từ nguồn. Đang thử lại.";
   else if(drawing()) t=minuteNow()<18*60+15?"Sắp quay lúc 18:15.":`Đang quay ngày ${vn(vnToday())}, giải nào có sẽ hiện ngay.`;
   else if(!boardDay) t="Đang tải bảng kết quả…";
   else t=`Kết quả ngày ${d}.`+(boardDay<vnToday()&&minuteNow()<18*60+14?" Bảng tự quay trực tiếp lúc 18:15.":"");
   $("livenote").textContent=t;
 }
 function apply(feed){
-  latestFeed=feed; if(demoStep!==null) return;
   if(inWindow()&&feed.date!==vnToday()){        // source still shows the previous draw: wait for today's
     if(boardDay!==vnToday()){boardDay=vnToday();shown=emptyBoard()}
   }else{
@@ -287,28 +283,9 @@ addEventListener("message",e=>{
     const v=String((d.rows[i]||[])[j]||"").trim(); return new RegExp(`^\\d{${digits}}$`).test(v)?v:null}));
   apply({date:d.date,prizes});
 });
-$("demo").onclick=()=>{
-  if(demoStep!==null) return stopDemo();
-  const src=latestFeed&&complete(latestFeed.prizes)?latestFeed:{date:null,       // no real result loaded: made-up digits
-    prizes:PRIZES.map(([,n,digits])=>Array.from({length:n},()=>Array.from({length:digits},()=>Math.floor(Math.random()*10)).join("")))};
-  boardDay=src.date; shown=emptyBoard(); demoStep=0;
-  const order=DRAW_ORDER.flatMap(i=>src.prizes[i].map((v,j)=>[i,j,v]));
-  $("demo").textContent="Dừng xem thử"; paint(false); note();
-  const next=()=>{
-    if(demoStep===null) return;
-    const [i,j,v]=order[demoStep]; shown[i][j]=v; demoStep++; paint(true);
-    if(demoStep<order.length) demoTimer=setTimeout(next,900); else demoTimer=setTimeout(stopDemo,2500);
-  };
-  demoTimer=setTimeout(next,1500);
-};
-let demoTimer=null;
-function stopDemo(){
-  clearTimeout(demoTimer); demoStep=null; boardDay=null; shown=emptyBoard();
-  $("demo").textContent="▶ Xem thử"; paint(false); note(); if(latestFeed) apply(latestFeed);
-}
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
-  if(document.hidden||demoStep!==null) return;
+  if(document.hidden) return;
   const wait=drawing()||feedFailed?POLL_MS:600000;
   if(Date.now()-lastPoll>=wait) poll();
   paint(false); note();
