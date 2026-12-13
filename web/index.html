@@ -54,6 +54,18 @@ main{padding:8px 8px calc(32px + env(safe-area-inset-bottom))}
 th,td{padding:6px}
 }
 #livenote{margin-top:8px}
+#playbtn{display:block;width:100%;margin-top:8px;padding:8px;font-size:14px;font-weight:700}
+#pbody label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+#pbody input,#pbody select{font:inherit;font-size:16px;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+#pbody .primary{width:100%;margin-top:12px;padding:10px;background:var(--fg);border-color:var(--fg);color:#fff;font-weight:700}
+.pbar{display:flex;gap:8px;margin-top:12px}.pbar select{flex:1}.pbar button{white-space:nowrap}
+.pbox{margin-top:14px}.pbox>strong+input{margin-top:8px}
+.pquick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pquick button{font-size:14px}
+.pbal{text-align:center;margin-top:14px}.pbal span{display:block;color:var(--mut);font-size:13px}.pbal strong{font-size:28px;font-variant-numeric:tabular-nums}
+.perr{color:#c5221f;font-size:14px;margin-top:8px}.pinfo{margin-top:6px}.pinfo .mut{margin-top:8px}
+.pbet{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.pres{text-align:right;white-space:nowrap}.pres button{font-size:13px;padding:3px 10px;margin-top:4px}
+.pwin{color:#137333;font-weight:700}.plose{color:#c5221f}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -62,6 +74,11 @@ th,td{padding:6px}
 <button id="go">Dự đoán hôm nay</button>
 <div id="msg"></div>
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
+</section>
+<section class="card" id="play" hidden>
+<h2>CHƠI THỬ (tiền ảo)</h2>
+<div class="mut small">Không dùng tiền thật. Tỷ lệ trả thưởng là mức minh họa, tiền nhận đã gồm vốn.</div>
+<div id="pbody"></div>
 </section>
 <section class="card" id="live">
 <div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2></div>
@@ -283,6 +300,7 @@ addEventListener("message",e=>{
   const prizes=PRIZES.map(([,n,digits],i)=>Array.from({length:n},(_,j)=>{
     const v=String((d.rows[i]||[])[j]||"").trim(); return new RegExp(`^\\d{${digits}}$`).test(v)?v:null}));
   apply({date:d.date,prizes});
+  if(window.onDraw&&complete(prizes)) onDraw(d.date,prizes.flat());
 });
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
@@ -294,4 +312,186 @@ setInterval(()=>{                              // ask often during the draw, rar
 drawTabs();drawResult();
 if(STATIC){$("manual").remove();$("go").onclick=loadStatic;loadStatic()}
 else{drawStatus().catch(e=>$("status").textContent="Lỗi: "+e.message);drawHistory()}
-</script></body></html>
+</script><script>
+// ---- practice play with virtual money, kept in this browser only ------------
+(function(){
+if(!STATIC) return;                       // needs results.json, which only the web build has
+const KEY="xsmb_play_v1", MIN=100000, MAX=1000000, CUTOFF=18*60+10, LO_PRICE=23000;
+const TYPES={lo:["Lô 2 số (bao lô)",1,2,80000], de:["Đề 2 số",1,2,99], de1:["Đề giải nhất",1,2,99], cang:["Đề 3 càng",1,3,980],
+             x2:["Lô xiên 2",2,2,17], x3:["Lô xiên 3",3,2,65], x4:["Lô xiên 4",4,2,250]};  // name, numbers, digits, payout
+const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
+const signed=v=>(v>0?"+":"")+money(v);
+let memory=null,results={},type="lo",draft={nums:"",qty:""},message="";
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.accounts))return s}catch(e){}
+  return memory||{accounts:[],current:null};
+}
+function save(s){memory=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){message="Trình duyệt không cho lưu, số dư sẽ mất khi đóng trang."}}
+const account=s=>s.accounts.find(a=>a.name===s.current);
+const betDay=()=>{const d=vnNow();if(minuteNow()>=CUTOFF)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
+
+// res: the 27 numbers in prize order, the special prize first
+function win(bet,res){
+  const two=res.map(x=>x.slice(-2)),[,, ,rate]=TYPES[bet.type],n=bet.nums[0];
+  if(bet.type==="lo"){const hits=two.filter(x=>x===n).length;return{hits,win:hits*bet.points*rate}}
+  if(bet.type==="de") return {hits:two[0]===n?1:0,win:two[0]===n?bet.stake*rate:0};
+  if(bet.type==="de1") return {hits:two[1]===n?1:0,win:two[1]===n?bet.stake*rate:0};
+  if(bet.type==="cang"){const h=res[0].slice(-3)===n;return{hits:h?1:0,win:h?bet.stake*rate:0}}
+  const all=bet.nums.every(x=>two.includes(x));return{hits:all?1:0,win:all?bet.stake*rate:0};
+}
+function settle(){
+  const s=load();let changed=false;
+  s.accounts.forEach(a=>a.bets.forEach(b=>{
+    const res=results[b.date];
+    if(b.status!=="wait"||!res) return;
+    Object.assign(b,win(b,res),{status:"done"});a.balance+=b.win;changed=true;
+  }));
+  if(changed){save(s);draw()}
+}
+// a finished draw seen on the live board, only once the draw is certainly over
+window.onDraw=(date,flat)=>{if(date<vnToday()||(date===vnToday()&&minuteNow()>=18*60+40)){results[date]=results[date]||flat;settle()}};
+
+// long-run average returned per 1 staked, if every number is equally likely
+function average(t){
+  const [,k,,rate]=TYPES[t];
+  if(t==="lo") return 0.27*rate/LO_PRICE;
+  if(t==="de"||t==="de1") return rate/100;
+  if(t==="cang") return rate/1000;
+  let p=0,c=1; for(let j=0;j<=k;j++){p+=(j%2?-1:1)*c*Math.pow(1-j/100,27);c=c*(k-j)/(j+1)}
+  return p*rate;
+}
+function parse(){
+  const [,k,digits]=TYPES[type],nums=draft.nums.trim().split(/[\s,.\-]+/).filter(Boolean);
+  if(nums.length!==k||!nums.every(n=>new RegExp(`^\\d{${digits}}$`).test(n))) return {error:`Nhập ${k} số, mỗi số ${digits} chữ số${k>1?", cách nhau bằng dấu cách":""}.`};
+  if(new Set(nums).size!==nums.length) return {error:"Các số phải khác nhau."};
+  const q=Number(draft.qty);
+  if(type==="lo"){
+    if(!Number.isInteger(q)||q<1) return {error:"Nhập số điểm lô (từ 1)."};
+    return {nums,points:q,stake:q*LO_PRICE};
+  }
+  if(!Number.isInteger(q)||q<1000||q%1000) return {error:"Tiền cược từ 1.000đ, chẵn nghìn."};
+  return {nums,stake:q};
+}
+
+function input(value,attrs){const e=el("input");Object.assign(e,attrs);e.value=value;return e}
+function button(text,onclick,cls){const b=el("button",text,cls);b.onclick=onclick;return b}
+function capitalPicker(title,done,extra){
+  const box=el("div",null,"pbox"),amount=input("100000",{type:"number",min:MIN,max:MAX,step:10000,inputMode:"numeric"}),err=el("div",null,"perr");
+  box.append(el("strong",title));
+  if(extra) box.append(extra);
+  const quick=el("div",null,"pquick");
+  [100000,200000,500000,1000000].forEach(v=>quick.append(button(money(v),()=>amount.value=v)));
+  box.append(el("label",`Vốn (${money(MIN)} – ${money(MAX)})`),quick,amount,err,button("Bắt đầu",()=>{
+    const v=Number(amount.value);
+    if(!Number.isInteger(v)||v<MIN||v>MAX||v%1000){err.textContent=`Chọn vốn từ ${money(MIN)} đến ${money(MAX)}, chẵn nghìn.`;return}
+    err.textContent=done(v)||"";
+  },"primary"));
+  return box;
+}
+function newAccount(){
+  const name=input("",{placeholder:"Tên tài khoản",maxLength:20});
+  return capitalPicker("Tạo tài khoản chơi thử",v=>{
+    const s=load(),n=name.value.trim();
+    if(!n) return "Nhập tên tài khoản.";
+    if(s.accounts.some(a=>a.name===n)) return "Tên này đã có.";
+    s.accounts.push({name:n,start:v,balance:v,bets:[]});s.current=n;adding=false;save(s);draw();
+  },name);
+}
+let adding=false;
+function betForm(a){
+  const box=el("div",null,"pbox"),sel=el("select"),err=el("div",null,"perr"),info=el("div",null,"pinfo");
+  Object.entries(TYPES).forEach(([id,t])=>{const o=el("option",`${t[0]} · ${id==="lo"?"80.000đ/điểm/nháy":"1 ăn "+t[3]}`);o.value=id;o.selected=id===type;sel.append(o)});
+  const [,k,digits]=TYPES[type];
+  const nums=input(draft.nums,{placeholder:["12","12 34","12 34 56","12 34 56 78"][k-1],inputMode:k>1?"text":"numeric"});
+  if(digits===3) nums.placeholder="123";
+  const qty=input(draft.qty,{type:"number",inputMode:"numeric",min:1,placeholder:type==="lo"?"10":"10000"});
+  function preview(){
+    const p=parse(),rate=TYPES[type][3];info.replaceChildren();
+    const row=(x,y)=>{const r=el("div",null,"row");r.append(el("span",x),el("span",y));info.append(r)};
+    if(!p.error){
+      const get=type==="lo"?p.points*rate:p.stake*rate;
+      row("Tiền vốn",money(p.stake));row(type==="lo"?"Nhận về mỗi nháy":"Nhận về nếu trúng",money(get));row("Lãi nếu trúng",signed(get-p.stake));
+    }
+    info.append(el("div",`Tính trung bình lâu dài: cược 100.000đ chỉ nhận lại khoảng ${money(Math.round(average(type)*100)*1000)}.`,"mut small"));
+  }
+  sel.onchange=()=>{type=sel.value;draft={nums:"",qty:""};message="";draw()};
+  nums.oninput=()=>{draft.nums=nums.value;err.textContent="";preview()};
+  qty.oninput=()=>{draft.qty=qty.value;err.textContent="";preview()};
+  const day=betDay();
+  box.append(el("label","Loại cược"),sel,el("label",digits===3?"Số (000–999)":"Số (00–99)"),nums,el("label",type==="lo"?"Số điểm lô (23.000đ/điểm)":"Tiền cược (đ)"),qty,info,err,
+    button(`Đặt cược cho ngày ${vn(day)}`,()=>{
+      const p=parse(); if(p.error){err.textContent=p.error;return}
+      const s=load(),acc=account(s),today=betDay();
+      if(!acc) return;
+      if(today!==day){message="Đã qua 18:10, cược chuyển sang kỳ sau. Kiểm tra lại rồi đặt.";draw();return}
+      if(results[today]){err.textContent="Kỳ này đã có kết quả.";return}
+      if(p.stake>acc.balance){err.textContent="Không đủ số dư.";return}
+      acc.balance-=p.stake;
+      acc.bets.unshift({id:Date.now()+""+Math.random(),date:today,type,status:"wait",...p});
+      acc.bets=acc.bets.filter((b,i)=>b.status==="wait"||i<100);
+      draft={nums:"",qty:""};message="Đã đặt cược.";save(s);draw();
+    },"primary"),el("div","Nhận cược đến 18:10 hằng ngày.","mut small"));
+  preview();
+  return box;
+}
+function betList(a){
+  const box=el("div",null,"pbets");
+  if(!a.bets.length) return box;
+  box.append(el("h3","Vé đã đặt"));
+  a.bets.slice(0,30).forEach(b=>{
+    const r=el("div",null,"pbet"),left=el("div"),right=el("div",null,"pres");
+    left.append(el("strong",`${TYPES[b.type][0].replace(" (bao lô)","")} · ${b.nums.join(" – ")}`),
+                el("div",`${vn(b.date)} · vốn ${money(b.stake)}${b.points?` (${b.points} điểm)`:""}`,"mut small"));
+    if(b.status==="wait"){
+      right.append(el("div","Chờ quay","mut"));
+      if(b.date>=betDay()) right.append(button("Huỷ",()=>{
+        const s=load(),acc=account(s),i=acc.bets.findIndex(x=>x.id===b.id);
+        if(i<0||acc.bets[i].status!=="wait"||b.date<betDay()) return draw();
+        acc.balance+=acc.bets[i].stake;acc.bets.splice(i,1);message="Đã huỷ vé, hoàn vốn.";save(s);draw();
+      }));
+    }else{
+      right.append(el("div",b.win?(b.type==="lo"?`Trúng ${b.hits} nháy`:"Trúng"):"Trượt",b.win?"pwin":"plose"),
+                   el("div",signed(b.win-b.stake),b.win>b.stake?"pwin":"plose"));
+    }
+    r.append(left,right);box.append(r);
+  });
+  return box;
+}
+function draw(){
+  const s=load(),a=account(s),body=$("pbody");body.replaceChildren();
+  if(message) body.append(el("div",message,"warn"));
+  if(s.accounts.length){
+    const bar=el("div",null,"pbar"),sel=el("select");
+    s.accounts.forEach(x=>{const o=el("option",x.name);o.value=x.name;o.selected=x.name===s.current;sel.append(o)});
+    sel.onchange=()=>{const t=load();t.current=sel.value;message="";adding=false;save(t);draw()};
+    bar.append(sel,button(adding?"Đóng":"+ Tài khoản",()=>{adding=!adding;draw()}));
+    body.append(bar);
+  }
+  if(!a||adding){body.append(newAccount());return}
+  const waiting=a.bets.filter(b=>b.status==="wait").reduce((t,b)=>t+b.stake,0),diff=a.balance+waiting-a.start;
+  const head=el("div",null,"pbal");
+  head.append(el("span","Số dư"),el("strong",money(a.balance)),
+    el("div",`Vốn ${money(a.start)}${waiting?` · đang chờ ${money(waiting)}`:""} · lãi/lỗ ${signed(diff)}`,"mut small"));
+  body.append(head);
+  if(a.balance<1000&&!waiting){
+    body.append(capitalPicker("Đã hết vốn. Chọn vốn mới để chơi tiếp.",v=>{
+      const t=load(),acc=account(t);if(!acc||acc.balance>=1000)return;
+      acc.balance=acc.start=v;message="";save(t);draw();
+    }));
+  }else if(a.balance>=1000) body.append(betForm(a));
+  else body.append(el("div","Đã đặt hết vốn, chờ kết quả.","mut"));
+  body.append(betList(a));
+}
+const open=button("Chơi thử (tiền ảo)",()=>{
+  const card=$("play");card.hidden=!card.hidden;
+  if(!card.hidden){draw();card.scrollIntoView({behavior:"smooth"})}
+});
+open.id="playbtn";$("go").after(open);
+addEventListener("storage",e=>{if(e.key===KEY&&!$("play").hidden)draw()});
+async function fetchResults(){
+  try{const r=await fetch("results.json?t="+Date.now(),{cache:"no-store"});if(r.ok){Object.assign(results,await r.json());settle()}}catch(e){}
+}
+fetchResults();setInterval(()=>{if(!document.hidden)fetchResults()},600000);
+})();
+</script>
+</body></html>

@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 import daily
+import data as draws
 
 ROOT = daily.ROOT
 HIST = ROOT / "data/history.json"
@@ -49,6 +50,9 @@ def main():
     out = ROOT / "site"
     out.mkdir(exist_ok=True)
     data = dict(status=status, message=message, latest=latest(), history=daily.history())
+    df, _ = draws.load()                       # recent draws, for settling practice bets
+    recent = {d: list(r) for d, r in zip(df.date.dt.strftime("%F")[-400:], df[draws.COLS].values[-400:])}
+    (out / "results.json").write_text(json.dumps(recent), encoding="utf-8")
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     page = (ROOT / "web/index.html").read_text(encoding="utf-8")
     page = page.replace('<meta charset="utf-8">',
