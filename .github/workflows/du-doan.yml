@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data/history.json data/raw
+          git add data/history.json data/auto.json data/raw
           git diff --cached --quiet || (git commit -m "cap nhat du lieu" && git push)
       - uses: actions/upload-pages-artifact@v5
         with:

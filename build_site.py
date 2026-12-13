@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 import daily
 import data as draws
+import autoplay
 
 ROOT = daily.ROOT
 HIST = ROOT / "data/history.json"
@@ -51,6 +52,11 @@ def main():
     out.mkdir(exist_ok=True)
     data = dict(status=status, message=message, latest=latest(), history=daily.history())
     df, _ = draws.load()                       # recent draws, for settling practice bets
+    now = daily.now_vn()                       # the AI player: virtual money, bets only before 18:10
+    target, today = status["target"], now.date().isoformat()
+    open_for_bets = status["missing"] == 0 and (target > today or now.strftime("%H:%M") < "18:10")
+    state = autoplay.update(ROOT / "data/auto.json", df, draws.COLS, target, open_for_bets, today)
+    (out / "auto.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     recent = {d: list(r) for d, r in zip(df.date.dt.strftime("%F")[-400:], df[draws.COLS].values[-400:])}
     (out / "results.json").write_text(json.dumps(recent), encoding="utf-8")
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
