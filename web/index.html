@@ -827,6 +827,8 @@ function draw(){
   body.append(el("div",`${parts} · ${money(stake)}/ngày · dừng lỗ ${cfg.sl*100|0}% · dừng lãi ${Math.round(cfg.tp*100)}%`,"small"),
     el("div",`Khoá từ ${short(data.config.from)}, không sửa giữa kỳ. Đã kiểm định ${done}/90 ngày.`,"mut small"));
 
+  const waiting=days.find(d=>!d.done),from=short(data.config.from);
+  if(waiting||!done) body.append(el("div",(done?"":`Bắt đầu chơi từ ${from}. `)+(waiting?`Vé ngày ${short(waiting.date)} đã đặt, đang chờ quay: số dư chưa đổi.`:"Chưa có vé nào được đặt."),"warn"));
   const roi=main.bal/data.start-1,tiles=el("div",null,"aitiles");
   [["Vốn ảo ban đầu",money(data.start)],["Số dư ảo",money(main.bal)],["ROI",sign(roi)+num(roi*100,2)+"%",roi>0?"pwin":roi<0?"plose":""],["Max Drawdown",num(main.fall*100,2)+"%"]]
     .forEach(([a,b,cl])=>{const t=el("div");t.append(el("span",a),el("strong",b,cl));tiles.append(t)});
