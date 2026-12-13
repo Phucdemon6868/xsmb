@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fafafa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="XSMB">
 <title>Dự đoán lô tô XSMB</title>
 <style>
 :root{--bg:#fafafa;--card:#fff;--fg:#1c1c1e;--mut:#6b6b70;--line:#e5e5e7;--soft:#f3f3f4;--off:#9a9a9f;--warn:#8a5a00;--warnbg:#fff6dc;color-scheme:light}
@@ -35,13 +35,26 @@ h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border
 #demo{font-size:13px;padding:4px 12px}
 .board{margin-top:12px;border:1px solid #c9c9ce;border-radius:10px;overflow:hidden}
 .prize{display:grid;grid-template-columns:78px 1fr;align-items:center;border-bottom:1px solid #c9c9ce;padding:9px 6px 9px 10px;gap:6px}.prize:last-child{border-bottom:0}.prize:nth-child(even){background:#f4f4f6}
-.prize>span{color:var(--fg);font-size:14px;font-weight:800}.db>span{color:#c5221f!important}
+.prize>span{color:#000;font-size:15px;font-weight:900}.db>span{color:#c5221f!important}.prize.db{background:#d6d6db}.db .cells b.wait{color:#9a9a9f!important}.db .cells b.spin{background:#fff}
 .cells{display:grid;gap:6px 4px;grid-template-columns:repeat(var(--n),1fr);text-align:center}
-.cells b{font-size:23px;font-weight:800;color:#000;font-variant-numeric:tabular-nums;border-radius:8px;letter-spacing:.5px}
+.cells b{font-size:19px;font-variant-numeric:tabular-nums;border-radius:8px;letter-spacing:.5px}
 .cells b.spin{color:var(--off);background:var(--soft)}.cells b.wait{color:#c9c9ce}
 .cells b.new{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(1.35);background:#ffe9a8}100%{transform:none}}
 .cells b.hit{background:#ffe9a8}
-.db .cells b{font-size:34px;color:#c5221f}.db .cells b.spin{color:var(--off)}.db .cells b.wait{color:#c9c9ce}
+.db .cells b{font-size:26px;color:#c5221f}.db .cells b.spin{color:var(--off)}.db .cells b.wait{color:#c9c9ce}
+.tabs button,#demo,#go{touch-action:manipulation}summary{padding:4px 0}
+@media (max-width:520px){
+main{padding:8px 8px calc(32px + env(safe-area-inset-bottom))}
+.card{padding:14px 12px;border-radius:14px;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.tabs button{padding:10px 0;font-size:15px}
+.nums{gap:10px;margin:10px 0 16px}.num{width:62px;height:62px;font-size:24px}
+#go{padding:13px;font-size:16px}
+#demo{padding:8px 12px}
+.board{margin:10px -4px 0}
+.prize{grid-template-columns:72px 1fr;padding:8px 4px 8px 8px;gap:4px}.prize>span{font-size:14px}
+.cells{gap:6px 2px}.cells b{letter-spacing:0}
+th,td{padding:6px}
+}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -52,7 +65,7 @@ h2{font-size:17px;margin:0}h2 i{display:inline-block;width:9px;height:9px;border
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
 </section>
 <section class="card" id="live">
-<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo">▶ Xem thử hiệu ứng</button></div>
+<div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2><button id="demo">▶ Xem thử</button></div>
 <div class="mut small" id="livenote">Đang tải bảng kết quả…</div>
 <div class="board" id="board"></div>
 </section>
@@ -291,7 +304,7 @@ $("demo").onclick=()=>{
 let demoTimer=null;
 function stopDemo(){
   clearTimeout(demoTimer); demoStep=null; boardDay=null; shown=emptyBoard();
-  $("demo").textContent="▶ Xem thử hiệu ứng"; paint(false); note(); if(latestFeed) apply(latestFeed);
+  $("demo").textContent="▶ Xem thử"; paint(false); note(); if(latestFeed) apply(latestFeed);
 }
 buildBoard(); paint(false); note(); feedFrame=makeFeed();
 setInterval(()=>{                              // ask often during the draw, rarely otherwise, never when hidden
