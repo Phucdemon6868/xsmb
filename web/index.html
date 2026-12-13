@@ -80,7 +80,7 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .aichart{position:relative;touch-action:pan-y;max-width:440px;margin:0 auto}.aichart svg{display:block;width:100%;height:auto}
 .aichart text{font-size:11px;fill:var(--mut)}.aitip{position:absolute;top:0;background:var(--fg);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .aiitem{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.aiitem strong{font-size:14px}
-#ai .tabs{grid-template-columns:repeat(3,1fr)}#ai details{margin-top:14px}
+#ai .tabs{grid-template-columns:repeat(4,1fr)}#ai details{margin-top:14px}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -576,7 +576,7 @@ fetchResults();setInterval(()=>{if(!document.hidden)fetchResults()},600000);
 // ---- the AI player: reads auto.json, written by the daily build --------------
 (function(){
 if(!STATIC) return;
-const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
+const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều",lo:"Chuyên lô"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
 let data=null,key="balanced",view=null,failed=false;
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
 const num=(v,d=1)=>v.toLocaleString("vi-VN",{maximumFractionDigits:d});
@@ -613,9 +613,11 @@ function item(title,lines){const b=el("div",null,"aiitem");b.append(el("strong",
 function draw(){
   const body=$("aibody");body.replaceChildren();
   if(!data){body.append(el("div",failed?"Chưa tải được dữ liệu AI. Thử lại sau ít phút.":"Đang tải…","mut pbox"));return}
-  const R=data.research,bot=data.bots[key],plan=R.bots[key],start=data.start;
+  const R=data.research;
+  if(!R.bots[key]) key="balanced";
+  const bot=data.bots[key],plan=R.bots[key],start=data.start;
   const tabs=el("div",null,"tabs");
-  Object.entries(LABEL).forEach(([k,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;draw()};tabs.append(b)});
+  Object.entries(LABEL).filter(([k])=>R.bots[k]).forEach(([k,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;draw()};tabs.append(b)});
   body.append(tabs);
 
   const done=bot.days.filter(d=>d.balance!=null),balance=done.length?done[done.length-1].balance:start;

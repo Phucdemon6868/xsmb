@@ -22,7 +22,7 @@ MODES = ["Vốn cố định", "Vốn theo số dư", "Gấp thếp", "Tăng v�
 SELECTORS = {"random": "chọn ngẫu nhiên", "hot30": "số về nhiều 30 ngày", "hot200": "số về nhiều 200 ngày",
              "cold": "số gan lâu nhất", "repeat": "lô rơi hôm trước", "follow": "số hay theo sau",
              "ensemble": "kết hợp nhiều cách chọn"}
-PROFILES = {"safe": "Thận trọng", "balanced": "Cân bằng", "risky": "Liều"}
+PROFILES = {"safe": "Thận trọng", "balanced": "Cân bằng", "risky": "Liều", "lo": "Chuyên lô"}
 
 
 def lib():
@@ -141,7 +141,13 @@ class Lab:
 
 
 # ---------- genetic algorithm ----------------------------------------------------
-RANGE = {"safe": (0.005, 0.01), "balanced": (0.01, 0.03), "risky": (0.03, 0.2)}
+RANGE = {"safe": (0.005, 0.01), "balanced": (0.01, 0.03), "risky": (0.03, 0.2), "lo": (0.01, 0.03)}
+
+
+def lo_mix(g):
+    """The lô-only player always splits between lô and lô xiên, and can afford both."""
+    return len(g["legs"]) == 2 and g["legs"][0][0] == "lo" and g["legs"][1][0] in SIZE \
+        and all(buys(g["f"], leg) for leg in g["legs"])
 
 
 def random_genes(rng, profile):
@@ -152,9 +158,16 @@ def random_genes(rng, profile):
     if rng.random() < 0.4:
         legs.append(leg())
     lo, hi = RANGE[profile]
-    return fix({"legs": legs, "f": float(math.exp(rng.uniform(math.log(lo), math.log(hi)))),
-                "mode": int(rng.integers(5)), "mult": float(rng.uniform(1.3, 2.3)),
-                "sl": float(rng.choice([1.0, 1.0, 0.3, 0.5, 0.8])), "tp": float(rng.choice([0, 0, 0.3, 1.0, 3.0]))}, rng)
+    g = {"legs": legs, "f": float(math.exp(rng.uniform(math.log(lo), math.log(hi)))),
+         "mode": int(rng.integers(5)), "mult": float(rng.uniform(1.3, 2.3)),
+         "sl": float(rng.choice([1.0, 1.0, 0.3, 0.5, 0.8])), "tp": float(rng.choice([0, 0, 0.3, 1.0, 3.0]))}
+    if profile != "lo":
+        return fix(g, rng)
+    while not lo_mix(g):
+        w = float(rng.uniform(0.3, 0.8))
+        x = ["x2", "x3", "x4"][rng.integers(3)]
+        g["legs"] = [["lo", int(rng.integers(1, MAXN["lo"] + 1)), w], [x, int(rng.integers(1, MAXN[x] + 1)), 1 - w]]
+    return g
 
 
 def buys(f, leg):
@@ -188,6 +201,8 @@ def mutate(a, b, rng, profile):
         fresh = random_genes(rng, profile)
         key = ["legs", "f", "mode", "mult", "sl", "tp"][rng.integers(6)]
         child[key] = fresh[key]
+    if profile == "lo":
+        return child if lo_mix(child) else random_genes(rng, profile)
     return fix(child, rng)
 
 
@@ -195,7 +210,7 @@ def fitness(profile, r):
     """What each risk profile wants, measured on fair draws over one year."""
     if profile == "safe":       # keep the most money while still playing most days
         return r["median"] / START - 5 * max(0, r["half"] - 0.02) - max(0, 330 - r["days"]) / 100
-    if profile == "balanced":   # best chance of ending a year in profit, rarely losing everything
+    if profile in ("balanced", "lo"):   # best chance of ending a year in profit, rarely losing everything
         return r["profit"] + 0.2 * r["median"] / START - 5 * max(0, r["ruin"] - 0.05) - 3 * max(0, r["half"] - 0.25) - max(0, 200 - r["days"]) / 100
     return r["double"] + 0.01 * r["median"] / START      # best chance of doubling; any risk
 
@@ -278,6 +293,16 @@ def test_selectors(lab, picks, two, three):
 
 
 # ---------- research ----------------------------------------------------------------
+def make_bot(lab, rows, picks, two, three, profile, seed):
+    g, rep, tried = evolve(lab, profile, seed + list(PROFILES).index(profile))
+    best = max((r for r in rows if r[1] == g["legs"][0][0]), key=lambda r: r[3])   # picked on the learning years only
+    g["selector"] = best[0]
+    days = len(two)
+    hist = [returns(k, n, picks[best[0]][:days], two, three)[-YEAR:] for k, n, _ in g["legs"]]
+    _, line = lab.run(g, ret=hist, idx=np.arange(YEAR)[None, :], curve=True)
+    return {"genes": g, "text": describe(g), "pick": SELECTORS[best[0]], "risk": rep,
+            "past": [int(x) for x in line]}, tried
+
 def fixed(legs, f=0.023, mode=0, mult=2.0):
     return {"legs": legs, "f": f, "mode": mode, "mult": mult, "sl": 1.0, "tp": 0}
 
@@ -301,17 +326,9 @@ def research(two, three, seed):
     numbers, rows = test_selectors(lab, picks, two, three)
     tried = numbers["tried"]
     bots = {}
-    for i, profile in enumerate(PROFILES):
-        g, rep, n = evolve(lab, profile, seed + i)
+    for profile in PROFILES:
+        bots[profile], n = make_bot(lab, rows, picks, two, three, profile, seed)
         tried += n
-        kind = g["legs"][0][0]
-        best = max((r for r in rows if r[1] == kind), key=lambda r: r[3])   # picked on the learning years only
-        g["selector"] = best[0]
-        days = len(two)
-        hist = [returns(k, n_, picks[best[0]][:days], two, three)[-YEAR:] for k, n_, _ in g["legs"]]
-        _, line = lab.run(g, ret=hist, idx=np.arange(YEAR)[None, :], curve=True)
-        bots[profile] = {"genes": g, "text": describe(g), "pick": SELECTORS[best[0]], "risk": rep,
-                         "past": [int(x) for x in line]}
     # the same staking idea, side by side, for the groups of the brief (2.3% a day to start)
     one = [["lo", 1, 1.0]]
     groups = [("Vốn cố định", fixed(one)), ("Vốn theo số dư", fixed(one, mode=1)),
@@ -417,6 +434,17 @@ def update(path, df, cols, target, open_for_bets, today):
     if not made or (date.fromisoformat(today) - date.fromisoformat(made)).days >= 7:
         state["research"] = research(two, three, int(today.replace("-", "")))
         state["research"]["made"] = today
+    missing = [p for p in PROFILES if p not in state["research"]["bots"]]
+    if missing:                                  # a player added between two research runs
+        R, lab = state["research"], Lab(int(today.replace("-", "")))
+        picks = selectors(two)
+        _, rows = test_selectors(lab, picks, two, three)
+        for p in missing:
+            R["bots"][p], n = make_bot(lab, rows, picks, two, three, p, int(today.replace("-", "")))
+            R["tried"] += n
+        R["simulated"] += lab.simulated
+    for p in PROFILES:
+        state["bots"].setdefault(p, {"days": []})
     results = {d: list(r) for d, r in zip(df.date.dt.strftime("%F"), values)}
     step(state, two, results, target, open_for_bets)
     path.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
