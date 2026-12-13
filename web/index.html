@@ -55,7 +55,9 @@ th,td{padding:6px}
 }
 #livenote{margin-top:8px}
 #aicopy{width:100%;margin-top:10px;padding:10px;font-weight:700}
-#playbtn,#aibtn{display:block;width:100%;margin-top:8px;padding:8px;font-size:14px;font-weight:700}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#modes button{padding:9px 0;font-size:14px;font-weight:700;white-space:nowrap}
+#modes button[aria-pressed=true]{background:var(--soft);border-color:var(--fg)}
+.ainote{margin-top:8px;font-size:14px}
 #pbody label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #pbody input,#pbody select{font:inherit;font-size:16px;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 #pbody .primary{width:100%;margin-top:12px;padding:10px;background:var(--fg);border-color:var(--fg);color:#fff;font-weight:700}
@@ -80,7 +82,7 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .aichart{position:relative;touch-action:pan-y;max-width:440px;margin:0 auto}.aichart svg{display:block;width:100%;height:auto}
 .aichart text{font-size:11px;fill:var(--mut)}.aitip{position:absolute;top:0;background:var(--fg);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .aiitem{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.aiitem strong{font-size:14px}
-#ai .tabs{grid-template-columns:repeat(4,1fr)}#ai .tabs button{font-size:14px;white-space:nowrap;padding-left:0;padding-right:0}#ai details{margin-top:14px}
+#aibody .tabs{grid-template-columns:repeat(3,1fr)}#aibody .tabs button{font-size:14px;white-space:nowrap;padding-left:0;padding-right:0}#aibody details{margin-top:14px}
 </style></head><body><main>
 <section class="card">
 <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>DỰ ĐOÁN XSMB HÔM NAY</h1>
@@ -91,14 +93,10 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <p class="foot">Thống kê tham khảo, không cam kết trúng.<br><span id="status">Đang đọc dữ liệu…</span></p>
 </section>
 <section class="card" id="play" hidden>
-<h2>CHƠI THỬ (tiền ảo)</h2>
-<div class="mut small">Không dùng tiền thật. Tỷ lệ trả thưởng là mức minh họa, tiền nhận đã gồm vốn.</div>
+<h2 id="ptitle"></h2>
+<div class="mut small" id="pnote"></div>
 <div id="pbody"></div>
-</section>
-<section class="card" id="ai" hidden>
-<h2>AI TỰ CHƠI (tiền ảo)</h2>
-<div class="mut small">AI tự nghiên cứu cách chia vốn, tự ghi vé mỗi ngày trước 18:10 và tự chấm. Không dùng tiền thật.</div>
-<div id="aibody"></div>
+<div id="aibody" hidden></div>
 </section>
 <section class="card" id="live">
 <div class="live-head"><h2><i></i>TRỰC TIẾP XSMB</h2></div>
@@ -514,12 +512,14 @@ function betList(a){
 }
 function draw(){
   const body=$("pbody");body.replaceChildren();
+  $("ptitle").textContent=MODE[tab][1];$("pnote").textContent=MODE[tab][2];
+  $("aibody").hidden=!(user&&tab!=="me");
   if(message) body.append(el("div",message,"warn"));
   if(broken){body.append(el("div",broken,"warn"));return}
   if(user===undefined){body.append(el("div","Đang tải…","mut pbox"));return}
   if(!user){
     const box=el("div",null,"pbox plogin");
-    box.append(el("div","Đăng nhập để có tài khoản chơi riêng. Số dư và vé được lưu theo tài khoản, mở trên máy nào cũng thấy."),
+    box.append(el("div","Đăng nhập để dùng 3 cách chơi: Tự chơi, AI tự chơi và Chuyên lô. Số dư và vé được lưu theo tài khoản của bạn."),
       button("Đăng nhập bằng Google",signIn,"primary"),
       el("div","Đang mở trong Zalo hoặc Facebook thì hãy chuyển sang Chrome hoặc Safari.","mut small"));
     body.append(box);return;
@@ -527,6 +527,7 @@ function draw(){
   const bar=el("div",null,"pbar");
   bar.append(el("strong",user.displayName||user.email||"Người chơi"),button("Đăng xuất",()=>A.signOut(auth)));
   body.append(bar);
+  if(tab!=="me"){showAI(tab);return}
   if(player===undefined){body.append(el("div","Đang tải tài khoản…","mut pbox"));return}
   if(!player){
     body.append(capitalPicker("Chọn vốn để bắt đầu chơi",v=>change(p=>p?{}:{data:{start:v,balance:v,bets:[]}})));
@@ -548,8 +549,8 @@ function draw(){
   body.append(betList(a));
 }
 window.placeAI=async(profile,date,list)=>{
-  $("play").hidden=false;draw();await connect();$("play").scrollIntoView({behavior:"smooth"});
-  if(!user||!player){message="Đăng nhập và chọn vốn trước, rồi bấm lại nút đặt theo AI.";draw();return}
+  if(!user) return "Đăng nhập trước đã.";
+  if(!player) return "Vào mục Tự chơi chọn vốn trước, rồi quay lại đặt.";
   const total=list.reduce((t,x)=>t+x.stake,0),now=Date.now();
   const ok=await change(acc=>{
     if(!acc) return {note:"Chọn vốn trước."};
@@ -559,14 +560,24 @@ window.placeAI=async(profile,date,list)=>{
     acc.balance-=total;
     list.forEach((x,i)=>acc.bets.unshift({id:`${now}-${i}`,date,status:"wait",ai:profile,...x}));
     acc.bets=acc.bets.filter((b,i)=>b.status==="wait"||i<100);
-    return {data:acc,note:`Đã đặt ${list.length} vé theo AI, tổng ${money(total)}.`};
+    return {data:acc,note:`Đã đặt ${list.length} vé theo AI, tổng ${money(total)}. Xem vé ở mục Tự chơi.`};
   });
+  const note=message;message="";draw();
+  return ok?`${note} Số dư còn ${money(player.balance)}.`:note;
 };
-const open=button("Chơi thử (tiền ảo)",()=>{
-  const card=$("play");card.hidden=!card.hidden;
-  if(!card.hidden){draw();connect();card.scrollIntoView({behavior:"smooth"})}
-});
-open.id="playbtn";$("go").after(open);
+const MODE={me:["Tự chơi","TỰ CHƠI (tiền ảo)","Bạn tự chọn số. Không dùng tiền thật, tỷ lệ trả thưởng là mức minh họa, tiền nhận đã gồm vốn."],
+  ai:["AI tự chơi","AI TỰ CHƠI (tiền ảo)","AI tự nghiên cứu cách chia vốn, tự ghi vé mỗi ngày trước 18:10 và tự chấm. Không dùng tiền thật."],
+  lo:["Chuyên lô","CHUYÊN LÔ (tiền ảo)","AI chỉ đánh lô và lô xiên, tự chia vốn, có sổ riêng. Không dùng tiền thật."]};
+let tab="me";
+const modes=el("div");modes.id="modes";
+Object.entries(MODE).forEach(([id,m])=>{const b=button(m[0],()=>{
+  const card=$("play");
+  if(!card.hidden&&tab===id) card.hidden=true;
+  else{tab=id;message="";card.hidden=false;draw();connect();card.scrollIntoView({behavior:"smooth"})}
+  press();
+});b.dataset.mode=id;modes.append(b)});
+function press(){[...modes.children].forEach(b=>b.setAttribute("aria-pressed",!$("play").hidden&&b.dataset.mode===tab))}
+$("go").after(modes);press();
 async function fetchResults(){
   try{const r=await fetch("results.json?t="+Date.now(),{cache:"no-store"});if(r.ok){Object.assign(results,await r.json());settle()}}catch(e){}
 }
@@ -577,7 +588,7 @@ fetchResults();setInterval(()=>{if(!document.hidden)fetchResults()},600000);
 (function(){
 if(!STATIC) return;
 const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều",lo:"Chuyên lô"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
-let data=null,key="balanced",view=null,failed=false;
+let data=null,key="balanced",view=null,failed=false,mode="",loaded=0;
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
 const num=(v,d=1)=>v.toLocaleString("vi-VN",{maximumFractionDigits:d});
 const percent=v=>v>0&&v<0.001?"<0,1%":num(v*100)+"%";
@@ -613,12 +624,15 @@ function item(title,lines){const b=el("div",null,"aiitem");b.append(el("strong",
 function draw(){
   const body=$("aibody");body.replaceChildren();
   if(!data){body.append(el("div",failed?"Chưa tải được dữ liệu AI. Thử lại sau ít phút.":"Đang tải…","mut pbox"));return}
-  const R=data.research;
-  if(!R.bots[key]) key="balanced";
-  const bot=data.bots[key],plan=R.bots[key],start=data.start;
-  const tabs=el("div",null,"tabs");
-  Object.entries(LABEL).filter(([k])=>R.bots[k]).forEach(([k,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;draw()};tabs.append(b)});
-  body.append(tabs);
+  const R=data.research,only=mode==="lo";
+  const pick=only?"lo":key;
+  if(!R.bots[pick]){body.append(el("div","Chưa có sổ cho mục này.","mut pbox"));return}
+  const bot=data.bots[pick],plan=R.bots[pick],start=data.start;
+  if(!only){
+    const tabs=el("div",null,"tabs");
+    Object.entries(LABEL).filter(([k])=>k!=="lo"&&R.bots[k]).forEach(([k,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;draw()};tabs.append(b)});
+    body.append(tabs);
+  }
 
   const done=bot.days.filter(d=>d.balance!=null),balance=done.length?done[done.length-1].balance:start;
   let peak=start,fall=0;done.forEach(d=>{peak=Math.max(peak,d.balance);fall=Math.max(fall,1-d.balance/peak)});
@@ -651,8 +665,9 @@ function draw(){
     const openDay=new Date(vnNow().getTime()+(24*60-(18*60+10))*60000).toISOString().slice(0,10);
     if(last.tickets.length&&last.balance==null&&last.date===openDay){
       const b=el("button",`Đặt đúng bộ vé này vào tài khoản của tôi (${money(last.tickets.reduce((t,x)=>t+x.stake,0))})`);
-      b.id="aicopy";b.onclick=async()=>{b.disabled=true;await placeAI(key,last.date,last.tickets.map(t=>({...t})));b.disabled=false};
-      body.append(b);
+      const note=el("div",null,"ainote");
+      b.id="aicopy";b.onclick=async()=>{b.disabled=true;note.textContent=await placeAI(pick,last.date,last.tickets.map(t=>({...t})));b.disabled=false};
+      body.append(b,note);
     }
   }
 
@@ -681,9 +696,11 @@ async function load(){
   try{const r=await fetch("auto.json?t="+Date.now(),{cache:"no-store"});if(!r.ok) throw 0;data=await r.json();failed=false}catch(e){failed=!data}
   draw();
 }
-const open=el("button","AI tự chơi (tiền ảo)");open.id="aibtn";
-open.onclick=()=>{const card=$("ai");card.hidden=!card.hidden;if(!card.hidden){draw();load();card.scrollIntoView({behavior:"smooth"})}};
-$("playbtn").after(open);
+// called on every redraw of the card; only rebuild when the mode changes or the data is old
+window.showAI=next=>{
+  if(next===mode&&Date.now()-loaded<60000) return;
+  mode=next;loaded=Date.now();draw();load();
+};
 })();
 </script>
 </body></html>
