@@ -1,378 +1,207 @@
-"""AI player with virtual money: research betting strategies, keep a forward ledger. No real money.
+"""AI trial with virtual money. No real money, no promise of winning.
 
-Two different questions are tested separately:
- 1. Does any way of picking numbers beat chance?  -> real history, train / check / last-year split.
- 2. How should a bankroll be split?               -> Monte Carlo on fair draws, evolved by a GA.
+Six books with a LOCKED configuration record tickets forward, one day at a time. Each has a twin that
+picks numbers at random with the same stakes. Number-picking models are compared with random on draws
+the evolved model never saw. If nothing beats random, the verdict is: do not bet.
 """
-import ctypes, itertools, json, logging, math, subprocess, sys, tempfile
+import json, logging, zlib
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 import numpy as np
 
 log = logging.getLogger("xsmb")
 START = 10_000_000
 YEAR = 365
-LO_PRICE, LO_PAY = 23000, 80000
-TYPES = ["lo", "de", "de1", "cang", "x2", "x3", "x4"]
-NAMES = {"lo": "lô", "de": "đề", "de1": "đề giải nhất", "cang": "3 càng", "x2": "xiên 2", "x3": "xiên 3", "x4": "xiên 4"}
-SIZE = {"x2": 2, "x3": 3, "x4": 4}
+HOLDOUT = 3 * YEAR
+LO_PRICE, LO_PAY, DE_PAY, X2_PAY = 23000, 80000, 99, 17
 PAY = {"de": 99, "de1": 99, "cang": 980, "x2": 17, "x3": 65, "x4": 250}
-MAXN = {"lo": 6, "de": 8, "de1": 8, "cang": 8, "x2": 10, "x3": 10, "x4": 5}
-MODES = ["Vốn cố định", "Vốn theo số dư", "Gấp thếp", "Tăng vốn khi thắng", "Tự điều chỉnh"]
-SELECTORS = {"random": "chọn ngẫu nhiên", "hot30": "số về nhiều 30 ngày", "hot200": "số về nhiều 200 ngày",
-             "cold": "số gan lâu nhất", "repeat": "lô rơi hôm trước", "follow": "số hay theo sau",
-             "ensemble": "kết hợp nhiều cách chọn"}
-PROFILES = {"safe": "Thận trọng", "balanced": "Cân bằng", "risky": "Liều", "lo": "Chuyên lô", "lo_safe": "Chuyên lô thận trọng", "lo_risky": "Chuyên lô liều"}
+PAIRS = [(0, 1), (0, 2), (0, 3), (1, 2)]
+# lô: 1 point per number; đề and xiên: fixed money per ticket. Stops are relative to the starting capital.
+BOOKS = {
+    "safe":     dict(name="AI Thận trọng", budget=50_000,  lo=1, de=4, x2=0, de_stake=6000, x2_stake=0,     sl=.10, tp=.10),
+    "balanced": dict(name="AI Cân bằng",   budget=100_000, lo=3, de=6, x2=0, de_stake=5000, x2_stake=0,     sl=.15, tp=.20),
+    "risky":    dict(name="AI Liều",       budget=150_000, lo=3, de=8, x2=2, de_stake=6000, x2_stake=16000, sl=.25, tp=.30),
+    "lo_safe":  dict(name="Lô Thận trọng", budget=50_000,  lo=2, de=0, x2=0, de_stake=0,    x2_stake=0,     sl=.10, tp=.10),
+    "lo":       dict(name="Lô Cân bằng",   budget=100_000, lo=3, de=0, x2=2, de_stake=0,    x2_stake=15000, sl=.15, tp=.20),
+    "lo_risky": dict(name="Lô Liều",       budget=150_000, lo=4, de=0, x2=3, de_stake=0,    x2_stake=19000, sl=.25, tp=.30),
+}
+MODELS = {"evo": "AI Evolution", "random": "Random (ngẫu nhiên)", "hot7": "Hot 7 ngày", "hot30": "Hot 30 ngày",
+          "hot90": "Hot 90 ngày", "hot200": "Hot 200 ngày", "cold": "Cold (ít về 30 ngày)", "gan": "Gan (lâu chưa về)",
+          "repeat": "Lô rơi", "hybrid": "Hybrid (kết hợp)"}
+FEATURES = ["hot7", "hot30", "hot90", "hot200", "gan", "repeat", "follow"]
 
 
-def lib():
-    src = Path(__file__).with_name("autosim.c")
-    out = Path(tempfile.gettempdir()) / f"autosim_{int(src.stat().st_mtime)}.so"
-    if not out.exists():
-        subprocess.run(["gcc", "-O2", "-shared", "-fPIC", str(src), "-o", str(out), "-lm"], check=True)
-    so = ctypes.CDLL(str(out))
-    i, d, pi, pd = ctypes.c_int, ctypes.c_double, ctypes.c_void_p, ctypes.c_void_p
-    so.sim.argtypes = [i, i, pi, i, pd, i, pi, pd, pd, d, i, d, d, d, d, pd, pd]
-    return so
+def stake_of(c):
+    return c["lo"] * LO_PRICE + c["de"] * c["de_stake"] + c["x2"] * c["x2_stake"]
 
 
-# ---------- tickets ------------------------------------------------------------
-def combos(kind, n):
-    """Positions (in a ranked list of numbers) used by each of the n tickets."""
-    if kind not in SIZE:
-        return [(i,) for i in range(n)]
-    every = sorted(itertools.combinations(range(max(5, SIZE[kind] + 1)), SIZE[kind]), key=lambda c: (sum(c), c))
-    return every[:n]
+# ---------- features and number-picking models ----------------------------------
+def counts_of(two):
+    n = np.zeros((len(two), 100))
+    np.add.at(n, (np.repeat(np.arange(len(two)), 27), two.ravel()), 1)
+    return n
 
 
-def returns(kind, n, picks, two, three):
-    """Money back per 1 staked, one value per day, stake split equally over n tickets.
-    picks: days x 8 ranked numbers; two: days x 27 (special first); three: last 3 digits of special."""
-    days = len(two)
-    total = np.zeros(days)
-    present = np.zeros((days, 100), np.int16)
-    np.add.at(present, (np.repeat(np.arange(days), two.shape[1]), two.ravel()), 1)
-    rows = np.arange(days)
-    for c in combos(kind, n):
-        nums = picks[:, list(c)]
-        if kind == "lo":
-            total += present[rows, nums[:, 0]] * (LO_PAY / LO_PRICE)
-        elif kind in ("de", "de1"):
-            total += (two[:, 0 if kind == "de" else 1] == nums[:, 0]) * PAY[kind]
-        elif kind == "cang":
-            hundred = (picks[:, 7] % 10) * 100          # third digit from a lower-ranked pick
-            total += (three == hundred + nums[:, 0]) * PAY[kind]
-        else:
-            total += np.all(present[rows[:, None], nums] > 0, axis=1) * PAY[kind]
-    return total / len(combos(kind, n))
-
-
-def selectors(two):
-    """For every day, 8 numbers ranked by each rule, using earlier days only.
-    Row i is for draw i; one extra row (index len(two)) is for the next draw."""
-    days = len(two)
-    present = np.zeros((days, 100), bool)
-    present[np.repeat(np.arange(days), 27), two.ravel()] = True
-    count = np.zeros((days, 100))
-    np.add.at(count, (np.repeat(np.arange(days), 27), two.ravel()), 1)
+def features(two):
+    """days+1 x 100 x features, each using earlier draws only (the last row is for the next draw)."""
+    days, count = len(two), counts_of(two)
+    present = count > 0
     cum = np.vstack([np.zeros(100), np.cumsum(count, axis=0)])
-    rng = np.random.default_rng(7)
-    scores = {k: np.zeros((days + 1, 100)) for k in SELECTORS}
-    last = np.full(100, -1)
-    follow, seen = np.zeros((100, 100)), np.zeros(100)
+    raw = {k: np.zeros((days + 1, 100)) for k in FEATURES}
+    last, follow, seen = np.full(100, -1), np.zeros((100, 100)), np.zeros(100)
     for t in range(days + 1):
-        scores["random"][t] = np.random.default_rng(1000 + t).random(100)
-        scores["hot30"][t] = cum[t] - cum[max(0, t - 30)]
-        scores["hot200"][t] = cum[t] - cum[max(0, t - 200)]
-        scores["cold"][t] = t - last
+        for w in (7, 30, 90, 200):
+            raw[f"hot{w}"][t] = cum[t] - cum[max(0, t - w)]
+        raw["gan"][t] = t - last
         if t:
+            raw["repeat"][t] = count[t - 1]
             y = present[t - 1]
-            scores["repeat"][t] = count[t - 1]
-            scores["follow"][t] = follow[y].sum(axis=0) / max(seen[y].sum(), 1)
+            raw["follow"][t] = follow[y].sum(axis=0) / max(seen[y].sum(), 1)
         if t < days:
             if t:
                 follow[present[t - 1]] += present[t]
                 seen[present[t - 1]] += 1
             last[present[t]] = t
-    ranks = lambda a: np.argsort(np.argsort(a + rng.random(a.shape) * 1e-9, axis=1), axis=1)
-    scores["ensemble"] = sum(ranks(scores[k]) for k in ("hot30", "hot200", "cold", "repeat", "follow")).astype(float)
-    return {k: np.argsort(-(v + np.random.default_rng(3).random(v.shape) * 1e-9), axis=1)[:, :8]
-            for k, v in scores.items()}
+    x = np.stack([raw[k] for k in FEATURES], axis=2).astype(np.float32)
+    x -= x.mean(axis=1, keepdims=True)
+    x /= x.std(axis=1, keepdims=True) + 1e-9
+    return x, raw
 
 
-# ---------- simulation ---------------------------------------------------------
-class Lab:
-    def __init__(self, seed, paths=4000, pool=200_000):
-        self.so = lib()
-        self.rng = np.random.default_rng(seed)
-        two = self.rng.integers(0, 100, (pool, 27))
-        three = self.rng.integers(0, 10, pool) * 100 + two[:, 0]
-        picks = np.tile(np.arange(8), (pool, 1))
-        self.fair = {(k, n): returns(k, n, picks, two, three) for k in TYPES for n in range(1, MAXN[k] + 1)}
-        self.pool = pool
-        self.idx = self.rng.integers(0, pool, (paths, YEAR)).astype(np.int32)
-        self.simulated = 0
-
-    def run(self, g, ret=None, idx=None, curve=False):
-        idx = self.idx if idx is None else idx
-        idx = np.ascontiguousarray(idx, np.int32)
-        paths, days = idx.shape
-        legs = g["legs"]
-        ret = np.ascontiguousarray([self.fair[(k, n)] for k, n, _ in legs] if ret is None else ret, float)
-        tickets = np.array([len(combos(k, n)) for k, n, _ in legs], np.int32)
-        unit = np.array([LO_PRICE if k == "lo" else 1000 for k, _, _ in legs], float)
-        weight = np.array([w for _, _, w in legs], float)
-        out = np.zeros((paths, 5))
-        line = np.zeros(days) if curve else None
-        ptr = lambda a: None if a is None else a.ctypes.data_as(ctypes.c_void_p)
-        self.so.sim(paths, days, ptr(idx), len(legs), ptr(ret), ret.shape[1], ptr(tickets), ptr(unit), ptr(weight),
-                    g["f"], g["mode"], g["mult"], g["sl"], g["tp"], START, ptr(out), ptr(line))
-        self.simulated += paths
-        return (out, line) if curve else out
-
-    def report(self, g, idx=None):
-        o = self.run(g, idx=idx)
-        month = self.run(g, idx=self.idx[:, :30] if idx is None else idx[:, :30])
-        final, low, high = o[:, 0], o[:, 1], o[:, 2]
-        return {"median": int(np.median(final)), "mean": int(final.mean()), "profit30": float((month[:, 0] > START).mean()),
-                "profit": float((final > START).mean()), "double": float((high >= 2 * START).mean()),
-                "half": float((low <= START / 2).mean()), "ruin": float((final < START * 0.01).mean()),
-                "drawdown": float(np.median(o[:, 3])), "days": float(o[:, 4].mean())}
+def top8(score, seed=3):
+    score = score + np.random.default_rng(seed).random(score.shape) * 1e-6       # break ties fairly
+    return np.argsort(-score, axis=1)[:, :8]
 
 
-# ---------- genetic algorithm ----------------------------------------------------
-RANGE = {"safe": (0.005, 0.01), "balanced": (0.01, 0.03), "risky": (0.03, 0.2), "lo": (0.01, 0.03), "lo_safe": (0.005, 0.01), "lo_risky": (0.03, 0.2)}
-
-
-def lo_mix(g):
-    """The lô-only player always splits between lô and lô xiên, and can afford both."""
-    return len(g["legs"]) == 2 and g["legs"][0][0] == "lo" and g["legs"][1][0] in SIZE \
-        and abs(sum(leg[2] for leg in g["legs"]) - 1) < 1e-9 and all(buys(g["f"], leg) for leg in g["legs"])
-
-
-def random_genes(rng, profile):
-    def leg():
-        k = TYPES[rng.integers(len(TYPES))]
-        return [k, int(rng.integers(1, MAXN[k] + 1)), 1.0]
-    legs = [leg()]
-    if rng.random() < 0.4:
-        legs.append(leg())
-    lo, hi = RANGE[profile]
-    g = {"legs": legs, "f": float(math.exp(rng.uniform(math.log(lo), math.log(hi)))),
-         "mode": int(rng.integers(5)), "mult": float(rng.uniform(1.3, 2.3)),
-         "sl": float(rng.choice([1.0, 1.0, 0.3, 0.5, 0.8])), "tp": float(rng.choice([0, 0, 0.3, 1.0, 3.0]))}
-    if not profile.startswith("lo"):
-        return fix(g, rng)
-    while not lo_mix(g):
-        w = float(rng.uniform(0.3, 0.8))
-        x = ["x2", "x3", "x4"][rng.integers(3)]
-        g["legs"] = [["lo", int(rng.integers(1, MAXN["lo"] + 1)), w], [x, int(rng.integers(1, MAXN[x] + 1)), 1 - w]]
-    return g
-
-
-def buys(f, leg):
-    kind, n, w = leg
-    return f * START * w / len(combos(kind, n)) >= (LO_PRICE if kind == "lo" else 1000)
-
-
-def fix(g, rng):
-    if len(g["legs"]) == 2 and not all(buys(g["f"], leg) for leg in g["legs"]):
-        g["legs"] = [max(g["legs"], key=lambda leg: buys(g["f"], leg))]
-    k = g["legs"][0][0]
-    while g["legs"][0][1] > 1 and not buys(g["f"], [k, g["legs"][0][1], 1.0]):
-        g["legs"][0][1] -= 1
-    if len(g["legs"]) == 1 and not buys(g["f"], [k, g["legs"][0][1], 1.0]):
-        g["legs"] = [["de", 1, 1.0]]
-    if len(g["legs"]) == 2:
-        w = float(np.clip(g["legs"][0][2] if g["legs"][0][2] < 1 else rng.uniform(0.2, 0.8), 0.1, 0.9))
-        g["legs"][0][2], g["legs"][1][2] = w, 1 - w
-        if not all(buys(g["f"], leg) for leg in g["legs"]):
-            g["legs"] = [g["legs"][0][:2] + [1.0]]
-            return fix(g, rng)
-    else:
-        g["legs"][0][2] = 1.0
-    return g
-
-
-def mutate(a, b, rng, profile):
-    child = {k: (a if rng.random() < 0.5 else b)[k] for k in a}
-    child["legs"] = [list(x) for x in child["legs"]]
-    if rng.random() < 0.5:
-        fresh = random_genes(rng, profile)
-        key = ["legs", "f", "mode", "mult", "sl", "tp"][rng.integers(6)]
-        child[key] = fresh[key]
-    if profile.startswith("lo"):
-        return child if lo_mix(child) else random_genes(rng, profile)
-    return fix(child, rng)
-
-
-def fitness(profile, r):
-    """What each risk profile wants, measured on fair draws over one year."""
-    if profile in ("safe", "lo_safe"):       # keep the most money while still playing most days
-        return r["median"] / START - 5 * max(0, r["half"] - 0.02) - max(0, 330 - r["days"]) / 100
-    if profile in ("balanced", "lo"):   # best chance of ending a year in profit, rarely losing everything
-        return r["profit"] + 0.2 * r["median"] / START - 5 * max(0, r["ruin"] - 0.05) - 3 * max(0, r["half"] - 0.25) - max(0, 200 - r["days"]) / 100
-    return r["double"] + 0.01 * r["median"] / START      # best chance of doubling; any risk
-
-
-def evolve(lab, profile, seed, pop=60, generations=18):
+def evolve_weights(x, count, stop, seed=7, pop=40, generations=25):
+    """AI Evolution: weights over the features, fitted only on draws before `stop`."""
     rng = np.random.default_rng(seed)
-    idx = lab.idx[:1500]
-    people = [random_genes(rng, profile) for _ in range(pop)]
-    tried = 0
+    train, hits = x[YEAR:stop], count[YEAR:stop]
+    rows = np.arange(len(hits))[:, None]
+
+    def fitness(w):
+        score = train @ w.astype(np.float32)
+        best = np.argpartition(-score, 3, axis=1)[:, :3]
+        return hits[rows, best].sum()
+
+    people = rng.normal(0, 1, (pop, len(FEATURES)))
     for gen in range(generations):
-        scored = sorted(((fitness(profile, lab.report(g, idx=idx)), i) for i, g in enumerate(people)), reverse=True)
-        tried += len(people)
-        best = [people[i] for _, i in scored[:pop // 4]]
+        order = np.argsort([-fitness(w) for w in people])
+        parents = people[order[:pop // 4]]
         if gen == generations - 1:
             break
-        children = [mutate(best[rng.integers(len(best))], best[rng.integers(len(best))], rng, profile)
-                    for _ in range(pop - len(best) - 8)]
-        people = best + children + [random_genes(rng, profile) for _ in range(8)]
-    # the winner is re-measured on draws the search never saw
-    check = lab.rng.integers(0, lab.pool, (20000, YEAR)).astype(np.int32)
-    return best[0], lab.report(best[0], idx=check), tried
+        a, b = parents[rng.integers(len(parents), size=(2, pop - len(parents)))]
+        child = np.where(rng.random(a.shape) < 0.5, a, b) + rng.normal(0, 0.3, a.shape)
+        people = np.vstack([parents, child])
+    return [round(float(v), 4) for v in parents[0]]
 
 
-# ---------- reinforcement learning ------------------------------------------------
-def q_learning(lab, seed, episodes=3000):
-    """Tabular Q-learning: each day choose how much to stake (or nothing). Reward = growth of the bankroll."""
-    rng = np.random.default_rng(seed)
-    stakes = [0, 0.005, 0.02, 0.05]
-    bets = [("lo", 1), ("x2", 10)]
-    actions = [(None, 0)] + [(b, s) for b in bets for s in stakes[1:]]
-    q = np.zeros((16, len(actions)))
-    seen = np.zeros_like(q)
-    state = lambda bal, peak, won: (min(int((1 - bal / peak) * 10), 3) * 4 + int(won) * 2 + int(bal > START))
-    for _ in range(episodes):
-        bal = peak = START
-        won = False
-        days = rng.integers(0, lab.pool, 100)
-        eps = 0.3
-        for d in days:
-            s = state(bal, peak, won)
-            a = rng.integers(len(actions)) if rng.random() < eps else int(np.argmax(q[s]))
-            bet, frac = actions[a]
-            new = bal if bet is None else bal + frac * bal * (lab.fair[bet][d] - 1)
-            won = new > bal
-            peak = max(peak, new)
-            s2 = state(new, peak, won)
-            seen[s, a] += 1
-            q[s, a] += (math.log(max(new, 1) / bal) + 0.95 * q[s2].max() - q[s, a]) / (10 + seen[s, a]) ** 0.6
-            bal = new
-    visited = seen.sum(axis=1) > 200
-    skip = int((np.argmax(q, axis=1)[visited] == 0).sum())
-    lab.simulated += episodes
-    return {"states": int(visited.sum()), "skip": skip}
+def model_scores(x, raw, weights):
+    days = x.shape[0]
+    rank = lambda a: np.argsort(np.argsort(a, axis=1), axis=1)
+    out = {"evo": x @ np.array(weights, np.float32), "random": np.random.default_rng(11).random((days, 100)),
+           "cold": -raw["hot30"], "gan": raw["gan"], "repeat": raw["repeat"],
+           "hybrid": sum(rank(raw[k]) for k in FEATURES).astype(float)}
+    out.update({k: raw[k] for k in ("hot7", "hot30", "hot90", "hot200")})
+    return out
 
 
-# ---------- does any number-picking rule beat chance? -------------------------------
-def test_selectors(lab, picks, two, three):
-    days = len(two)
-    test = slice(days - 3 * YEAR, days)          # years the training period never saw
-    learn = slice(365, days - 3 * YEAR)
-    tried, passed, rows, chance = 0, 0, [], {}
-    for sel, p in picks.items():
-        for kind in TYPES:
-            for n in sorted({1, min(3, MAXN[kind]), MAXN[kind]}):
-                r = returns(kind, n, p[:days], two, three)
-                fair = lab.fair[(kind, n)]
-                t = r[test]
-                if (kind, n) not in chance:     # what luck alone gives over the same number of days
-                    chance[(kind, n)] = np.sort([fair[lab.rng.integers(0, lab.pool, (500, len(t)))].mean(axis=1)
-                                                 for _ in range(40)], axis=None)
-                luck = chance[(kind, n)]
-                above = (len(luck) - np.searchsorted(luck, t.mean()) + 1) / (len(luck) + 1)
-                tried += 1
-                rows.append((sel, kind, n, float(r[learn].mean()), float(t.mean()), float(above)))
-    for sel, kind, n, learn_ret, test_ret, p in rows:
-        passed += learn_ret > 1 and test_ret > 1 and p < 0.05 / tried      # Bonferroni
-    return {"tried": tried, "passed": int(passed),
-            "ensemble_back": float(np.mean([r[4] for r in rows if r[0] == "ensemble" and r[1] == "lo"])),
-            "profit_learn": sum(r[3] > 1 for r in rows), "profit_both": sum(r[3] > 1 and r[4] > 1 for r in rows)}, rows
+# ---------- money ----------------------------------------------------------------
+def returns(c, picks, count, special):
+    """Money back per day for one book's configuration."""
+    rows = np.arange(len(picks))[:, None]
+    back = count[rows, picks[:, :c["lo"]]].sum(axis=1) * LO_PAY
+    if c["de"]:
+        back += (picks[:, :c["de"]] == special[:, None]).sum(axis=1) * c["de_stake"] * DE_PAY
+    for a, b in PAIRS[:c["x2"]]:
+        r = rows[:, 0]
+        back += ((count[r, picks[:, a]] > 0) & (count[r, picks[:, b]] > 0)) * c["x2_stake"] * X2_PAY
+    return back
 
 
-# ---------- research ----------------------------------------------------------------
-def make_bot(lab, rows, picks, two, three, profile, seed):
-    g, rep, tried = evolve(lab, profile, seed + list(PROFILES).index(profile))
-    best = max((r for r in rows if r[1] == g["legs"][0][0]), key=lambda r: r[3])   # picked on the learning years only
-    g["selector"] = best[0]
-    days = len(two)
-    hist = [returns(k, n, picks[best[0]][:days], two, three)[-YEAR:] for k, n, _ in g["legs"]]
-    _, line = lab.run(g, ret=hist, idx=np.arange(YEAR)[None, :], curve=True)
-    return {"genes": g, "text": describe(g), "pick": SELECTORS[best[0]], "risk": rep,
-            "past": [int(x) for x in line]}, tried
-
-def fixed(legs, f=0.023, mode=0, mult=2.0):
-    return {"legs": legs, "f": f, "mode": mode, "mult": mult, "sl": 1.0, "tp": 0}
+def with_stops(pnl, c):
+    """pnl: paths x days. Freeze each path after it touches a stop. Returns (balance, stopped_at)."""
+    bal = START + np.cumsum(pnl, axis=1)
+    hit = (bal <= START * (1 - c["sl"]) + 1e-6) | (bal >= START * (1 + c["tp"]) - 1e-6)
+    any_ = hit.any(axis=1)
+    first = np.where(any_, hit.argmax(axis=1), pnl.shape[1])
+    days = np.arange(pnl.shape[1])
+    frozen = bal[np.arange(len(bal)), np.minimum(first, pnl.shape[1] - 1)]
+    bal = np.where(days[None, :] > first[:, None], frozen[:, None], bal)
+    return bal, first
 
 
-def describe(g):
-    legs = " + ".join(f"{'%d%% ' % round(w * 100) if len(g['legs']) > 1 else ''}{NAMES[k]} {len(combos(k, n))} "
-                      f"{'cặp' if k == 'x2' else 'bộ' if k in SIZE else 'số'}" for k, n, w in g["legs"])
-    text = f"{MODES[g['mode']]} {g['f'] * 100:.1f}%: {legs}".replace(".", ",")
-    if g["mode"] in (2, 3):
-        text += f", hệ số {g['mult']:.1f}".replace(".", ",")
-    if g["sl"] < 1:
-        text += f", dừng khi lỗ {round(g['sl'] * 100)}%"
-    if g["tp"]:
-        text += f", dừng khi lãi {round(g['tp'] * 100)}%"
-    return text
+def chances(c, fair_back, rng, paths=20000):
+    """Probabilities under a fair lottery, the stops applied."""
+    pnl = fair_back[rng.integers(0, len(fair_back), (paths, YEAR))] - stake_of(c)
+    bal, first = with_stops(pnl, c)
+    peak = np.maximum.accumulate(np.maximum(bal, START), axis=1)
+    live = np.arange(YEAR)[None, :] <= first[:, None]
+    run, longest = np.zeros(paths), np.zeros(paths)
+    for t in range(YEAR):
+        run = np.where(live[:, t] & (pnl[:, t] < 0), run + 1, 0)
+        longest = np.maximum(longest, run)
+    low, end = bal.min(axis=1), bal[:, -1]
+    free = START + pnl.sum(axis=1)
+    return {"profit": {str(d): float((bal[:, d - 1] > START).mean()) for d in (7, 30, 90, 180, 365)},
+            "lose": {str(p): float((low <= START * (1 - p / 100) + 1e-6).mean()) for p in (10, 20, 30, 50)},
+            "stop_loss": float((end <= START * (1 - c["sl"]) + 1e-6).mean()),
+            "stop_profit": float((end >= START * (1 + c["tp"]) - 1e-6).mean()),
+            "mean": int(end.mean()), "streak": int(np.median(longest)), "streak95": int(np.quantile(longest, .95)),
+            "drawdown": float(np.median((1 - bal / peak).max(axis=1))),
+            "free_profit": float((free > START).mean()), "free_mean": int(free.mean())}
 
 
-def research(two, three, seed):
-    lab = Lab(seed)
-    picks = selectors(two)
-    numbers, rows = test_selectors(lab, picks, two, three)
-    tried = numbers["tried"]
-    bots = {}
-    for profile in PROFILES:
-        bots[profile], n = make_bot(lab, rows, picks, two, three, profile, seed)
-        tried += n
-    # the same staking idea, side by side, for the groups of the brief (2.3% a day to start)
-    one = [["lo", 1, 1.0]]
-    groups = [("Vốn cố định", fixed(one)), ("Vốn theo số dư", fixed(one, mode=1)),
-              ("Gấp thếp (Martingale)", fixed(one, mode=2)), ("Tăng vốn khi thắng", fixed(one, mode=3, mult=2.0)),
-              ("Kết hợp nhiều hình thức", fixed([["lo", 2, 0.5], ["x2", 6, 0.5]])),
-              ("Tự điều chỉnh theo hiệu suất", fixed(one, mode=4))]
-    table = [{"name": n, "note": describe(g), **lab.report(g)} for n, g in groups]
-    table.append({"name": "Tiến hóa (Genetic Algorithm)", "note": bots["balanced"]["text"], **bots["balanced"]["risk"]})
-    stake = [("Bạch thủ lô 10 điểm", one), ("Rải 5 con lô, mỗi con 2 điểm", [["lo", 5, 1.0]]),
-             ("Rải 10 cặp xiên 2", [["x2", 10, 1.0]]), ("Rải 10 bộ xiên 3", [["x3", 10, 1.0]]),
-             ("1 cặp xiên 2", [["x2", 1, 1.0]]), ("Đề 8 số", [["de", 8, 1.0]])]
-    compare = []
-    for name, legs in stake:
-        r = lab.fair[(legs[0][0], legs[0][1])]
-        compare.append({"name": name, "back": float(r.mean()), "hit": float((r > 0).mean()), **lab.report(fixed(legs))})
-    rl = q_learning(lab, seed)
-    tried += 1
-    passed = numbers["passed"]
-    return {"made": date.today().isoformat(), "tried": tried, "passed": passed, "simulated": lab.simulated,
-            "numbers": numbers, "rl": rl, "groups": table, "compare": compare, "bots": bots}
+# ---------- the lab: models against random, on unseen draws ------------------------
+def lab(two, x, raw, weights, seeds=2000):
+    count, special, days = counts_of(two), two[:, 0], len(two)
+    test = slice(days - HOLDOUT, days)
+    cnt, spc = count[test], special[test]
+    picks = {k: top8(s[:days][test]) for k, s in model_scores(x, raw, weights).items()}
+
+    rng = np.random.default_rng(23)                   # what luck alone gives on these same draws
+    luck = {k: np.zeros(seeds) for k in BOOKS}
+    for i in range(seeds):
+        p = np.argsort(rng.random((HOLDOUT, 100), dtype=np.float32), axis=1)[:, :8]
+        for k, c in BOOKS.items():
+            luck[k][i] = returns(c, p, cnt, spc).mean() / stake_of(c)
+
+    fake = np.random.default_rng(5).integers(0, 100, (200_000, 27))
+    fake_count, fake_picks = counts_of(fake), np.tile(np.arange(8), (len(fake), 1))
+    tests = (len(MODELS) - 1) * len(BOOKS)
+    out, daily, passed = {}, [], 0
+    mc = np.random.default_rng(31)
+    for k, c in BOOKS.items():
+        s = stake_of(c)
+        rows = []
+        for m, name in MODELS.items():
+            back = returns(c, picks[m], cnt, spc) / s
+            value = float(back.mean())
+            if m == "random":
+                value = float(luck[k].mean())
+            p = (int((luck[k] >= back.mean()).sum()) + 1) / (seeds + 1)
+            ok = bool(m != "random" and value > 1 and p < 0.05 / tests)
+            passed += ok
+            half = 1.96 * float(back.std()) / HOLDOUT ** 0.5
+            rows.append({"id": m, "name": name, "back": value, "lo": value - half, "hi": value + half,
+                         "diff": value - float(luck[k].mean()), "p": p, "passed": ok})
+        evo = returns(c, picks["evo"], cnt, spc)
+        daily.append(evo - s)
+        # the last year replayed with stops, next to the typical random player
+        last = (evo - s)[-YEAR:][None, :]
+        rand = returns(c, picks["random"], cnt, spc)[-YEAR:][None, :] - s
+        out[k] = {"models": rows, "chances": chances(c, returns(c, fake_picks, fake_count, fake[:, 0]), mc),
+                  "past": [int(v) for v in with_stops(last, c)[0][0]],
+                  "past_random": [int(v) for v in with_stops(rand, c)[0][0]]}
+    corr = np.corrcoef(np.array(daily))
+    return {"books": out, "passed": int(passed), "tests": tests, "holdout": HOLDOUT, "seeds": seeds,
+            "corr": [[round(float(v), 2) for v in row] for row in corr]}
 
 
 # ---------- forward ledger ------------------------------------------------------------
-def tickets(g, picks_row, balance, losses, wins, peak):
-    """Today's actual tickets for a balance, same rounding as the simulator."""
-    f, mode, mult = g["f"], g["mode"], g["mult"]
-    s = [f * START, f * balance, f * START * mult ** min(losses, 7), f * START * mult ** min(wins, 4),
-         f * balance * (0.5 if balance < 0.8 * peak else 1) * (1.5 if wins else 1)][mode]
-    s = min(s, balance)
-    if (g["sl"] < 1 and balance <= START * (1 - g["sl"])) or (g["tp"] and balance >= START * (1 + g["tp"])):
-        return []
-    out = []
-    for kind, n, w in g["legs"]:
-        cs = combos(kind, n)
-        unit = LO_PRICE if kind == "lo" else 1000
-        one = int(s * w / len(cs) // unit) * unit
-        if not one:
-            continue
-        for c in cs:
-            if kind == "cang":
-                nums = [f"{picks_row[7] % 10}{picks_row[c[0]]:02d}"]
-            else:
-                nums = [f"{picks_row[i]:02d}" for i in c]
-            out.append({"type": kind, "nums": nums, "stake": one, **({"points": one // LO_PRICE} if kind == "lo" else {})})
+def tickets(c, nums):
+    out = [{"type": "lo", "nums": [f"{n:02d}"], "stake": LO_PRICE, "points": 1} for n in nums[:c["lo"]]]
+    out += [{"type": "de", "nums": [f"{n:02d}"], "stake": c["de_stake"]} for n in nums[:c["de"]]]
+    out += [{"type": "x2", "nums": [f"{nums[a]:02d}", f"{nums[b]:02d}"], "stake": c["x2_stake"]} for a, b in PAIRS[:c["x2"]]]
     return out
 
 
@@ -389,63 +218,73 @@ def payout(t, res):
     return t["stake"] * PAY[t["type"]] if all(x in two for x in t["nums"]) else 0
 
 
-def settle(bot, results):
-    for day in bot["days"]:
-        if day["balance"] is None and day["date"] in results:
-            for t in day["tickets"]:
-                t["win"] = payout(t, results[day["date"]])
-            before = day["before"]
-            day["balance"] = before + sum(t["win"] - t["stake"] for t in day["tickets"])
+def net(ts):
+    return sum(t["win"] - t["stake"] for t in ts)
 
 
-def step(state, two, results, target, open_for_bets):
-    """Settle finished days, then record tickets for `target` once, only while betting is open."""
-    picks = None
-    for key, bot in state["bots"].items():
-        settle(bot, results)
-        if not open_for_bets or target in results or any(d["date"] == target for d in bot["days"]):
-            continue
-        if any(d["balance"] is None for d in bot["days"]):
-            continue                                    # never bet with money still unsettled
-        g = state["research"]["bots"][key]["genes"]
-        picks = picks or selectors(two)
-        balance, peak, wins, losses = START, START, 0, 0
+def balance(days, field, counted):
+    return START + sum(net(d[field]) for d in days if d["done"] and (counted is None or d[counted]))
+
+
+def stopped(c, bal):
+    return bal <= START * (1 - c["sl"]) or bal >= START * (1 + c["tp"])
+
+
+def settle(state, results):
+    for bot in state["bots"].values():
         for d in bot["days"]:
-            stake = sum(t["stake"] for t in d["tickets"])
-            if stake:
-                won = sum(t["win"] for t in d["tickets"]) > stake
-                wins, losses = (wins + 1, 0) if won else (0, losses + 1)
-            balance = d["balance"]
-            peak = max(peak, balance)
-        row = [int(x) for x in picks[g["selector"]][len(two)]]
-        bot["days"].append({"date": target, "made": datetime.now(timezone(timedelta(hours=7))).isoformat(timespec="seconds"),
-                            "strategy": state["research"]["bots"][key]["text"], "before": balance,
-                            "tickets": tickets(g, row, balance, losses, wins, peak), "balance": None})
+            if not d["done"] and d["date"] in results:
+                for t in d["tickets"] + d["random"]:
+                    t["win"] = payout(t, results[d["date"]])
+                d["done"] = True
+    for bot in state.get("archive", {}).get("bots", {}).values():      # the first trial, kept as it was
+        for d in bot["days"]:
+            if d["balance"] is None and d["date"] in results:
+                for t in d["tickets"]:
+                    t["win"] = payout(t, results[d["date"]])
+                d["balance"] = d["before"] + net(d["tickets"])
+
+
+def record(state, numbers, target):
+    """Write tickets for `target` once. A stopped book keeps writing to its shadow record only."""
+    for key, bot in state["bots"].items():
+        days = bot["days"]
+        if any(d["date"] == target for d in days) or any(not d["done"] for d in days):
+            continue
+        c = state["config"]["books"][key]
+        luck = np.random.default_rng(zlib.crc32(f"{target}:{key}".encode())).choice(100, 8, replace=False)
+        days.append({"date": target, "made": datetime.now(timezone(timedelta(hours=7))).isoformat(timespec="seconds"),
+                     "tickets": tickets(c, numbers), "random": tickets(c, [int(v) for v in luck]), "done": False,
+                     "counted": not stopped(c, balance(days, "tickets", "counted")),
+                     "rcounted": not stopped(c, balance(days, "random", "rcounted"))})
 
 
 def update(path, df, cols, target, open_for_bets, today):
-    """Keep data/auto.json: research is redone weekly, the ledger only ever grows."""
-    state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else \
-        {"start": START, "bots": {k: {"days": []} for k in PROFILES}}
-    values = df[cols].values
-    two = np.array([[int(x[-2:]) for x in row] for row in values])
-    three = np.array([int(row[0][-3:]) for row in values])
-    made = state.get("research", {}).get("made")
+    """Keep data/auto.json. The configuration is locked; the ledger only ever grows."""
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    two = np.array([[int(v[-2:]) for v in row] for row in df[cols].values])
+    x = raw = None
+    if old.get("version") == 2:
+        state = old
+    else:
+        x, raw = features(two)
+        first = max([d["date"] for b in old.get("bots", {}).values() for d in b["days"]] + [""])
+        first = (date.fromisoformat(first) + timedelta(days=1)).isoformat() if first else target
+        state = {"version": 2, "start": START, "archive": old,
+                 "config": {"from": first, "locked": today, "books": BOOKS,
+                            "weights": evolve_weights(x, counts_of(two), len(two) - HOLDOUT)},
+                 "bots": {k: {"days": []} for k in BOOKS}}
+    made = state.get("lab", {}).get("made")
     if not made or (date.fromisoformat(today) - date.fromisoformat(made)).days >= 7:
-        state["research"] = research(two, three, int(today.replace("-", "")))
-        state["research"]["made"] = today
-    missing = [p for p in PROFILES if p not in state["research"]["bots"]]
-    if missing:                                  # a player added between two research runs
-        R, lab = state["research"], Lab(int(today.replace("-", "")))
-        picks = selectors(two)
-        _, rows = test_selectors(lab, picks, two, three)
-        for p in missing:
-            R["bots"][p], n = make_bot(lab, rows, picks, two, three, p, int(today.replace("-", "")))
-            R["tried"] += n
-        R["simulated"] += lab.simulated
-    for p in PROFILES:
-        state["bots"].setdefault(p, {"days": []})
-    results = {d: list(r) for d, r in zip(df.date.dt.strftime("%F"), values)}
-    step(state, two, results, target, open_for_bets)
+        if x is None:
+            x, raw = features(two)
+        state["lab"] = lab(two, x, raw, state["config"]["weights"])      # reports only; books never change
+        state["lab"]["made"] = today
+    results = {d: list(r) for d, r in zip(df.date.dt.strftime("%F"), df[cols].values)}
+    settle(state, results)
+    if open_for_bets and target >= state["config"]["from"] and target not in results:
+        if x is None:
+            x, raw = features(two)
+        record(state, [int(v) for v in top8(x[-1:] @ np.array(state["config"]["weights"], np.float32))[0]], target)
     path.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     return state

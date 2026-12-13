@@ -82,6 +82,10 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .aiseg{display:flex;gap:6px;margin-bottom:6px}.aiseg button{font-size:13px;padding:5px 12px;border-radius:999px}.aiseg button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:#fff}
 .aichart{position:relative;touch-action:pan-y;max-width:440px;margin:0 auto}.aichart svg{display:block;width:100%;height:auto}
 .aichart text{font-size:11px;fill:var(--mut)}.aitip{position:absolute;top:0;background:var(--fg);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
+.ailegend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:4px 0}.ailegend i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}
+#aibody label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+#aibody input,#aibody select{font:inherit;font-size:16px;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+#aibody td{font-size:12px;padding:5px 6px;white-space:nowrap}
 .aiitem{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.aiitem strong{font-size:14px}
 #aibody .tabs{display:flex;flex-wrap:nowrap;gap:6px;margin:12px 0}
 #aibody .tabs button{font-size:14px;white-space:nowrap;min-width:92px;padding:9px 18px;border:0;border-radius:999px}
@@ -573,8 +577,8 @@ window.placeAI=async(profile,date,list)=>{
   return ok?`${note} Số dư còn ${money(player.balance)}.`:note;
 };
 const MODE={me:["Tự chơi","TỰ CHƠI (tiền ảo)","Bạn tự chọn số. Không dùng tiền thật, tỷ lệ trả thưởng là mức minh họa, tiền nhận đã gồm vốn."],
-  ai:["AI tự chơi","AI TỰ CHƠI (tiền ảo)","AI tự nghiên cứu cách chia vốn, tự ghi vé mỗi ngày trước 18:10 và tự chấm. Không dùng tiền thật."],
-  lo:["Chuyên lô","CHUYÊN LÔ (tiền ảo)","AI chỉ đánh lô và lô xiên, tự chia vốn, có sổ riêng. Không dùng tiền thật."]};
+  ai:["AI tự chơi","AI TỰ CHƠI (tiền ảo)","Ba sổ có đề, chạy thử bằng tiền ảo với cấu hình đã khoá và so với đánh ngẫu nhiên."],
+  lo:["Chuyên lô","CHUYÊN LÔ (tiền ảo)","Ba sổ chỉ đánh lô và xiên 2, chạy thử bằng tiền ảo, so với đánh ngẫu nhiên."]};
 let tab="me";
 const open=button("Chơi thử (tiền ảo)",()=>{
   const card=$("play");card.hidden=!card.hidden;
@@ -587,114 +591,208 @@ async function fetchResults(){
 fetchResults();setInterval(()=>{if(!document.hidden)fetchResults()},600000);
 })();
 </script><script>
-// ---- the AI player: reads auto.json, written by the daily build --------------
+// ---- the AI trial: reads auto.json, written by the daily build ---------------
 (function(){
 if(!STATIC) return;
-const LABEL={safe:"Thận trọng",balanced:"Cân bằng",risky:"Liều",lo_safe:"Thận trọng",lo:"Cân bằng",lo_risky:"Liều"},SHORT={lo:"Lô",de:"Đề",de1:"Đề giải nhất",cang:"3 càng",x2:"Xiên 2",x3:"Xiên 3",x4:"Xiên 4"};
-let data=null,key="balanced",loKey="lo",view=null,failed=false,mode="",loaded=0;
+const SHORT={lo:"Lô",de:"Đề",x2:"Xiên 2"},AI=["safe","balanced","risky"],LO=["lo_safe","lo","lo_risky"],TAB=["Thận trọng","Cân bằng","Liều"];
+const BLUE="#2a78d6",ORANGE="#eb6834";
+let data=null,lab2=null,key="balanced",loKey="lo",view=null,failed=false,mode="",loaded=0;
+const opened=new Set();                       // folds the reader opened stay open across redraws
 const money=v=>Math.round(v).toLocaleString("vi-VN")+"đ";
 const num=(v,d=1)=>v.toLocaleString("vi-VN",{maximumFractionDigits:d});
+const sign=v=>(v>0?"+":"");
 const percent=v=>v>0&&v<0.001?"<0,1%":num(v*100)+"%";
+const per100=v=>money(Math.round(v*100)*1000);              // what comes back from 100.000đ staked
 const million=v=>num(v/1e6,2)+" triệu";
 const short=d=>d.slice(8,10)+"/"+d.slice(5,7);
-function rows(box,list){list.forEach(([a,b])=>{const r=el("div",null,"airow");r.append(el("span",a),el("span",b));box.append(r)})}
-function chart(points,start){                 // one series: [label, value]
-  const W=320,H=180,L=62,R=8,T=10,B=22,box=el("div",null,"aichart"),NS="http://www.w3.org/2000/svg";
-  const vals=points.map(p=>p[1]).concat(start);let lo=Math.min(...vals),hi=Math.max(...vals);
-  const pad=(hi-lo)*0.08||start*0.01;lo=Math.max(0,lo-pad);hi+=pad;
-  const x=i=>L+(points.length<2?0:i*(W-L-R)/(points.length-1)),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
-  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  svg.setAttribute("role","img");svg.setAttribute("aria-label",`Vốn ảo từ ${money(points[0][1])} đến ${money(points[points.length-1][1])}`);
+const NS="http://www.w3.org/2000/svg";
+function rows(box,list){list.forEach(([a,b,c])=>{const r=el("div",null,"airow");r.append(el("span",a),el("span",b,c));box.append(r)})}
+function head(box,text){box.append(el("div",text,"aihead"))}
+function item(title,lines){const b=el("div",null,"aiitem");b.append(el("strong",title));lines.forEach(t=>b.append(el("div",t,"mut")));return b}
+function fold(title){const d=el("details");d.append(el("summary",title));d.open=opened.has(title);d.ontoggle=()=>d.open?opened.add(title):opened.delete(title);return d}
+function chart(labels,series){                // series: [{name,color,values}]
+  const W=320,H=180,L=62,R=8,T=10,B=22,wrap=el("div"),box=el("div",null,"aichart"),n=labels.length;
+  const legend=el("div",null,"ailegend");series.forEach(s=>{const i=el("span",s.name),dot=el("i");dot.style.background=s.color;i.prepend(dot);legend.append(i)});
+  const vals=series.flatMap(s=>s.values).concat(data.start);let lo=Math.min(...vals),hi=Math.max(...vals);
+  const pad=(hi-lo)*0.08||data.start*0.01;lo=Math.max(0,lo-pad);hi+=pad;
+  const x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",series.map(s=>`${s.name}: ${money(s.values[n-1])}`).join(", "));
   const add=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;svg.append(e);return e};
   for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;add("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"#eeeef0"});add("text",{x:L-6,y:y(v)+4,"text-anchor":"end"},million(v))}
-  add("line",{x1:L,x2:W-R,y1:y(start),y2:y(start),stroke:"#a1a1a6","stroke-dasharray":"3 3"});
-  [...new Set([0,Math.floor((points.length-1)/2),points.length-1])].forEach(i=>add("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===points.length-1?"end":"middle"},points[i][0]));
-  add("polyline",{points:points.map((p,i)=>`${x(i)},${y(p[1])}`).join(" "),fill:"none",stroke:"#2a78d6","stroke-width":2,"stroke-linejoin":"round"});
-  if(points.length<=31) points.forEach((p,i)=>add("circle",{cx:x(i),cy:y(p[1]),r:4,fill:"#2a78d6",stroke:"#fff","stroke-width":2}));
+  add("line",{x1:L,x2:W-R,y1:y(data.start),y2:y(data.start),stroke:"#a1a1a6","stroke-dasharray":"3 3"});
+  [...new Set([0,Math.floor((n-1)/2),n-1])].forEach(i=>add("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===n-1?"end":"middle"},labels[i]));
+  [...series].reverse().forEach(s=>{
+    add("polyline",{points:s.values.map((v,i)=>`${x(i)},${y(v)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round"});
+    if(n<=31) s.values.forEach((v,i)=>add("circle",{cx:x(i),cy:y(v),r:4,fill:s.color,stroke:"#fff","stroke-width":2}));
+  });
   const cross=add("line",{y1:T,y2:H-B,stroke:"#1c1c1e",visibility:"hidden"}),tip=el("div",null,"aitip");tip.hidden=true;
   const move=e=>{
     const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;
-    const i=Math.max(0,Math.min(points.length-1,Math.round((px-L)/(W-L-R)*(points.length-1))));
+    const i=Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1))));
     cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("visibility","visible");
-    tip.textContent=`${points[i][0]}: ${money(points[i][1])}`;tip.hidden=false;
+    tip.textContent=`${labels[i]} · `+series.map(s=>`${s.name} ${million(s.values[i])}`).join(" · ");tip.hidden=false;
     tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,x(i)*r.width/W-tip.offsetWidth/2))+"px";
   };
   svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);
   svg.addEventListener("pointerleave",()=>{tip.hidden=true;cross.setAttribute("visibility","hidden")});
-  box.append(svg,tip);return box;
+  box.append(svg,tip);wrap.append(legend,box);return wrap;
 }
-function item(title,lines){const b=el("div",null,"aiitem");b.append(el("strong",title));lines.forEach(t=>b.append(el("div",t,"mut")));return b}
+// the forward ledger of one book: the main record stops at its limits, the shadow one never does
+function replay(days,field,flag){
+  let bal=data.start,peak=bal,fall=0,staked=0,net=0,run=0,worst=0,played=0;const line=[];
+  days.filter(d=>d.done).forEach(d=>{
+    if(!flag||d[flag]){
+      const s=d[field].reduce((t,x)=>t+x.stake,0),n=d[field].reduce((t,x)=>t+x.win-x.stake,0);
+      staked+=s;net+=n;bal+=n;played++;run=n<0?run+1:0;worst=Math.max(worst,run);
+      peak=Math.max(peak,bal);fall=Math.max(fall,1-bal/peak);
+    }
+    line.push(bal);
+  });
+  return {bal,staked,net,worst,fall,played,line};
+}
+function riskTool(){
+  const d=fold("Công cụ tính rủi ro ngân sách"),out=el("div");
+  const field=(label,node)=>{d.append(el("label",label),node);node.oninput=calc;return node};
+  const inp=(v)=>{const e=el("input");e.type="number";e.inputMode="decimal";e.value=v;return e};
+  d.append(el("div","Giả sử ngày nào cũng mất sạch tiền cược. Đây là kịch bản xấu, không phải dự báo.","mut small"));
+  const cap=field("Vốn ban đầu (đ)",inp(10000000)),rate=field("Cược mỗi ngày (%)",inp(1.5)),days=field("Số ngày",inp(30));
+  const how=el("select");[["pct","Theo số dư"],["fix","Vốn cố định"]].forEach(([v,t])=>{const o=el("option",t);o.value=v;how.append(o)});
+  field("Cách cược",how);d.append(out);
+  function calc(){
+    out.replaceChildren();
+    const c=+cap.value,r=+rate.value/100,n=Math.floor(+days.value);
+    if(!(c>0&&r>0&&r<=1&&n>0)){out.append(el("div","Nhập vốn, tỷ lệ 0–100% và số ngày.","perr"));return}
+    const left=how.value==="pct"?c*Math.pow(1-r,n):Math.max(0,c-c*r*n),lost=c-left;
+    rows(out,[["Tiền còn lại",money(left)],["Tiền đã mất",money(lost)],["Mức sụt giảm vốn",num(lost/c*100,2)+"%"],["Cần lãi để về bờ",left>0.5?num(lost/left*100,2)+"%":"không thể"]]);
+  }
+  calc();return d;
+}
+// the research room: everything the AI has tried, kept or thrown away
+function room(){
+  const d=fold("Phòng nghiên cứu của AI"),R=lab2,L=R.labels;
+  d.append(el("div","AI tự ghép 4 phần: chọn số, thời điểm và nuôi số, quản lý vốn, kiểm soát rủi ro. Mỗi lần trang cập nhật, nó tiến hóa thêm và không sửa sáu sổ đang khoá.","mut small"));
+  rows(d,[["Chiến thuật đã thử",num(R.tried,0)],["Vào kiểm định cuối",num(R.tests,0)],["Bị loại ở vòng giữa",num(R.rejected,0)],
+    ["Vượt Random đáng tin",num(R.passed,0),R.passed?"pwin":"plose"]]);
+  d.append(el("div",R.passed?"Có chiến thuật qua được vòng cuối. Vẫn phải chạy tiền ảo về sau mới được tin."
+    :"Chưa chiến thuật nào chứng minh được lợi thế. Điểm cao bên dưới vẫn là chưa đủ tin cậy.","warn"));
+  head(d,"Điểm cao nhất ở vòng cuối (thang 100)");
+  R.top.forEach(t=>d.append(item(`${Math.round(t.score*100)} điểm · ${t.passed?"đạt":"chưa đủ tin cậy"}`,[t.text,
+    `Cược 100.000đ nhận lại ${per100(t.edge)}, Random ${per100(t.random)} · p=${num(t.p,3)}`,`Sụt giảm ${percent(t.mdd)} · xác suất mất sạch ${percent(t.ruin)}`])));
+  d.append(el("div",`Điểm = kỳ vọng ${R.weights.expect*100}% · hơn Random ${R.weights.beat*100}% · ổn định ${R.weights.stable*100}% · ít sụt giảm ${R.weights.drawdown*100}% · ít mất sạch ${R.weights.ruin*100}% · đơn giản ${R.weights.simple*100}%`,"mut small"));
+
+  head(d,"Cách quản lý vốn: lô 1 số, 1% vốn, 1 năm (gấp ×2 tối đa 7 lần)");
+  R.money.forEach(m=>d.append(item(m.label,[`Đang lãi ${percent(m.win)} · từng mất nửa vốn ${percent(m.half)} · mất sạch ${percent(m.ruin)}`,
+    `Tổng cược ${million(m.staked*data.start)} · trung bình còn ${million(m.final*data.start)}`])));
+
+  head(d,"Nuôi số: xác suất nổ ít nhất 1 lần");
+  const wrap=el("div",null,"scroll"),table=el("table"),tr=c=>{const r=el("tr");c.forEach(t=>r.append(el("td",t)));table.append(r)};
+  tr(["","1 ngày","3 ngày","7 ngày","15 ngày"]);R.waiting.forEach(w=>tr([w.label,...w.days.map(percent)]));
+  wrap.append(table);d.append(wrap,el("div","Nuôi càng lâu càng dễ nổ, nhưng tiền bỏ ra cũng tăng theo số ngày nên tỷ lệ thu về không đổi.","mut small"));
+
+  [["method","Tốt nhất theo cách chọn số"],["money","Tốt nhất theo cách vào tiền"],["cycle","Tốt nhất theo chu kỳ nuôi"]].forEach(([f,title])=>{
+    head(d,title);
+    Object.entries(R.families[f]||{}).sort((a,b)=>b[1].edge-a[1].edge).forEach(([k,v])=>rows(d,[[L[f][k],per100(v.edge)]]));
+  });
+  d.append(el("div","Số tiền là phần nhận lại khi cược 100.000đ ở vòng giữa. Đã chọn lọc từ nhiều lần thử nên đẹp hơn thực tế. Số rất lớn thường chỉ do trúng đề một lần rồi dừng lãi.","mut small"));
+  head(d,"Mới bị loại");
+  R.failed.forEach(x=>d.append(item(x[1],[`Cược 100.000đ nhận lại ${per100(x[2])} · p=${num(x[3],3)}`])));
+  return d;
+}
 function draw(){
   const body=$("aibody");body.replaceChildren();
-  if(!data){body.append(el("div",failed?"Chưa tải được dữ liệu AI. Thử lại sau ít phút.":"Đang tải…","mut pbox"));return}
-  const R=data.research,only=mode==="lo";
-  const keys=(only?["lo_safe","lo","lo_risky"]:["safe","balanced","risky"]).filter(k=>R.bots[k]);
-  const pick=only?loKey:key;
-  if(!R.bots[pick]){body.append(el("div","Chưa có sổ cho mục này.","mut pbox"));return}
-  const bot=data.bots[pick],plan=R.bots[pick],start=data.start;
+  if(!data||data.version!==2){body.append(el("div",failed||data?"Chưa tải được dữ liệu AI. Thử lại sau ít phút.":"Đang tải…","mut pbox"));return}
+  const only=mode==="lo",keys=only?LO:AI,pick=only?loKey:key;
+  const L=data.lab,cfg=data.config.books[pick],book=L.books[pick],days=data.bots[pick].days,c=book.chances;
+  const evo=book.models.find(m=>m.id==="evo"),rnd=book.models.find(m=>m.id==="random");
+
+  body.append(el("div",L.passed?`Có ${L.passed}/${L.tests} phép thử vượt Random. Cần kiểm định độc lập thêm trước khi tin.`
+    :`AI kết luận: KHÔNG ĐÁNH là tốt nhất. Chưa mô hình nào thắng đánh ngẫu nhiên một cách đáng tin (0/${L.tests} phép thử). Các sổ dưới đây chỉ để kiểm định bằng tiền ảo.`,"warn"));
   const tabs=el("div",null,"tabs");
-  keys.forEach(k=>{const b=el("button",LABEL[k]);b.setAttribute("aria-pressed",k===pick);b.onclick=()=>{if(only)loKey=k;else key=k;draw()};tabs.append(b)});
+  keys.forEach((k,i)=>{const b=el("button",TAB[i]);b.setAttribute("aria-pressed",k===pick);b.onclick=()=>{if(only)loKey=k;else key=k;draw()};tabs.append(b)});
   body.append(tabs);
+  const parts=[[cfg.lo,"lô"],[cfg.de,"đề"],[cfg.x2,"cặp xiên 2"]].filter(p=>p[0]).map(p=>p.join(" ")).join(", ");
+  const done=days.filter(d=>d.done).length,main=replay(days,"tickets","counted"),shadow=replay(days,"tickets"),rand=replay(days,"random","rcounted");
+  const stake=cfg.lo*23000+cfg.de*cfg.de_stake+cfg.x2*cfg.x2_stake;
+  body.append(el("div",`${parts} · ${money(stake)}/ngày · dừng lỗ ${cfg.sl*100|0}% · dừng lãi ${Math.round(cfg.tp*100)}%`,"small"),
+    el("div",`Khoá từ ${short(data.config.from)}, không sửa giữa kỳ. Đã kiểm định ${done}/90 ngày.`,"mut small"));
 
-  const done=bot.days.filter(d=>d.balance!=null),balance=done.length?done[done.length-1].balance:start;
-  let peak=start,fall=0;done.forEach(d=>{peak=Math.max(peak,d.balance);fall=Math.max(fall,1-d.balance/peak)});
-  const roi=balance/start-1,tiles=el("div",null,"aitiles");
-  [["Vốn ảo ban đầu",money(start)],["Số dư ảo",money(balance)],["ROI",(roi>0?"+":"")+num(roi*100,2)+"%",roi>0?"pwin":roi<0?"plose":""],["Max Drawdown",num(fall*100,2)+"%"]]
-    .forEach(([a,b,c])=>{const t=el("div");t.append(el("span",a),el("strong",b,c));tiles.append(t)});
+  const roi=main.bal/data.start-1,tiles=el("div",null,"aitiles");
+  [["Vốn ảo ban đầu",money(data.start)],["Số dư ảo",money(main.bal)],["ROI",sign(roi)+num(roi*100,2)+"%",roi>0?"pwin":roi<0?"plose":""],["Max Drawdown",num(main.fall*100,2)+"%"]]
+    .forEach(([a,b,cl])=>{const t=el("div");t.append(el("span",a),el("strong",b,cl));tiles.append(t)});
   body.append(tiles);
+  if(main.bal<=data.start*(1-cfg.sl)||main.bal>=data.start*(1+cfg.tp))
+    body.append(el("div","Đã chạm ngưỡng dừng, sổ chính không ghi thêm vé. Sổ theo dõi ngầm vẫn chạy.","warn"));
 
-  const real=[["Đầu",start],...done.map(d=>[short(d.date),d.balance])];
-  const shown=view||(done.length>=2?"real":"past");
-  body.append(el("div","Lịch sử biến động vốn ảo","aihead"));
+  const shown=view||(done>=2?"real":"past");
+  head(body,"Lịch sử biến động vốn ảo");
   const seg=el("div",null,"aiseg");
-  [["real",bot.days.length?`Chạy thật từ ${short(bot.days[0].date)}`:"Chạy thật"],["past","Thử trên 365 kỳ cũ"]].forEach(([v,t])=>{
-    const b=el("button",t);b.setAttribute("aria-pressed",v===shown);b.onclick=()=>{view=v;draw()};seg.append(b)});
+  [["real","Chạy thật"],["past","Backtest 1 năm"]].forEach(([v,t])=>{const b=el("button",t);b.setAttribute("aria-pressed",v===shown);b.onclick=()=>{view=v;draw()};seg.append(b)});
   body.append(seg);
   if(shown==="real"){
-    body.append(chart(real,start));
-    if(!done.length) body.append(el("div","Chưa có ngày nào được chấm. Điểm đầu tiên hiện sau kỳ quay hôm nay.","mut small"));
+    body.append(chart(["Đầu",...days.filter(d=>d.done).map(d=>short(d.date))],
+      [{name:"AI",color:BLUE,values:[data.start,...main.line]},{name:"Random",color:ORANGE,values:[data.start,...rand.line]}]));
+    if(!done) body.append(el("div",`Chưa có ngày nào được chấm. Sổ bắt đầu từ ngày ${short(data.config.from)}.`,"mut small"));
   }else{
-    body.append(chart(plan.past.map((v,i)=>[`Kỳ ${i+1}`,v]),start),
-      el("div","Đây là áp chiến thuật vào kết quả cũ, chỉ là một đường trong vô số khả năng. Đường đẹp không có nghĩa sẽ lặp lại, hãy nhìn bảng xác suất bên dưới.","mut small"));
+    body.append(chart(book.past.map((v,i)=>`Kỳ ${i+1}`),[{name:"AI",color:BLUE,values:book.past},{name:"Random",color:ORANGE,values:book.past_random}]),
+      el("div","Một đường duy nhất trên kết quả cũ, có áp dừng lãi/lỗ. Không phải dự báo.","mut small"));
   }
 
-  const last=bot.days[bot.days.length-1];
+  const last=days[days.length-1];
   if(last){
-    body.append(el("div",`Vé AI ngày ${short(last.date)}`,"aihead"));
-    last.tickets.forEach(t=>rows(body,[[`${SHORT[t.type]} ${t.nums.join(" – ")}`,
-      money(t.stake)+(t.points?` (${t.points} điểm)`:"")+(last.balance!=null?` → ${money(t.win)}`:"")]]));
-    if(!last.tickets.length) body.append(el("div","Hôm nay AI nghỉ, không đặt vé.","mut"));
+    head(body,`Vé ngày ${short(last.date)}${last.counted?"":" (chỉ theo dõi ngầm)"}`);
+    last.tickets.forEach(t=>rows(body,[[`${SHORT[t.type]} ${t.nums.join(" – ")}`,money(t.stake)+(last.done?` → ${money(t.win)}`:"")]]));
     const openDay=new Date(vnNow().getTime()+(24*60-(18*60+10))*60000).toISOString().slice(0,10);
-    if(last.tickets.length&&last.balance==null&&last.date===openDay){
-      const b=el("button",`Đặt đúng bộ vé này vào tài khoản của tôi (${money(last.tickets.reduce((t,x)=>t+x.stake,0))})`);
-      const note=el("div",null,"ainote");
-      b.id="aicopy";b.onclick=async()=>{b.disabled=true;note.textContent=await placeAI(pick,last.date,last.tickets.map(t=>({...t})));b.disabled=false};
+    if(last.counted&&!last.done&&last.date===openDay){
+      const b=el("button",`Đặt đúng bộ vé này vào tài khoản của tôi (${money(last.tickets.reduce((t,x)=>t+x.stake,0))})`),note=el("div",null,"ainote");
+      b.id="aicopy";b.onclick=async()=>{b.disabled=true;note.textContent=await placeAI(pick,last.date,last.tickets.map(({win,...t})=>t));b.disabled=false};
       body.append(b,note);
     }
+  }else body.append(el("div",`Vé đầu tiên cho ngày ${short(data.config.from)} được ghi sau kỳ quay ${short(data.config.locked)}, khoảng 20:17.`,"mut small"));
+
+  head(body,"Kết quả chạy thật (vốn ảo)");
+  const ret=(r)=>r.staked?sign(r.net)+num(r.net/r.staked*100,2)+"%":"chưa có";
+  rows(body,[["Lãi trên tổng tiền đã cược",ret(main)],["Lãi trên vốn ban đầu",sign(main.net)+num(main.net/data.start*100,2)+"%"],
+    ["Chênh lệch so với Random",sign(main.net-rand.net)+money(main.net-rand.net)],["Chuỗi thua dài nhất",main.worst+" ngày"],
+    ["Ngân sách dự kiến / ngày",money(cfg.budget)],["Thực cược / ngày",money(stake)],["Sổ theo dõi ngầm (không dừng)",money(shadow.bal)]]);
+
+  head(body,`Backtest ${num(L.holdout,0)} kỳ AI chưa dùng để học`);
+  rows(body,[["AI: cược 100.000đ nhận lại",per100(evo.back)],["Khoảng tin cậy 95%",`${per100(evo.lo)} – ${per100(evo.hi)}`],["Random nhận lại",per100(rnd.back)],
+    ["AI hơn Random",sign(evo.diff)+per100(evo.diff)],["p (khả năng chỉ do may)",num(evo.p,3)],["Vượt Random đáng tin",evo.passed?"Có":"Không",evo.passed?"pwin":"plose"]]);
+
+  head(body,"Xác suất theo mô phỏng quay ngẫu nhiên");
+  body.append(el("div","Có áp dừng lãi, dừng lỗ. Chọn số kiểu gì thì các xác suất này cũng như nhau nếu quay công bằng.","mut small"));
+  rows(body,[...[7,30,90,180,365].map(d=>[`Đang lãi sau ${d} ngày`,percent(c.profit[d])]),
+    ...[10,20,30,50].map(p=>[`Từng mất ${p}% vốn trong 1 năm`,percent(c.lose[p])]),
+    ["Kết thúc vì dừng lỗ / dừng lãi",`${percent(c.stop_loss)} / ${percent(c.stop_profit)}`],["Chuỗi thua dài nhất (thường / xấu)",`${c.streak} / ${c.streak95} ngày`],
+    ["Max Drawdown thường gặp",percent(c.drawdown)],["Trung bình còn lại sau 1 năm",million(c.mean)],
+    ["Nếu không dừng: lãi sau 1 năm",percent(c.free_profit)],["Nếu không dừng: trung bình còn",million(c.free_mean)],["Không đánh",million(data.start)]]);
+
+  const m=fold("So 10 mô hình chọn số với Random");
+  m.append(el("div","Cùng số tiền, cùng số lượng số, cùng giai đoạn với sổ đang xem.","mut small"));
+  [...book.models].sort((a,b)=>b.back-a.back).forEach(x=>m.append(item(x.name,[`Cược 100.000đ nhận lại ${per100(x.back)}`+
+    (x.id==="random"?" (trung bình "+num(L.seeds,0)+" lượt)":` · so Random ${sign(x.diff)}${per100(x.diff)} · p=${num(x.p,3)} · ${x.passed?"vượt":"không vượt"}`)])));
+  body.append(m);
+
+  const corr=fold("Sáu sổ thắng thua giống nhau tới đâu"),table=el("table"),names=["AI TT","AI CB","AI Liều","Lô TT","Lô CB","Lô Liều"],wrap=el("div",null,"scroll");
+  corr.append(el("div","1 là luôn thắng thua cùng nhau, 0 là không liên quan (tính trên backtest).","mut small"));
+  const tr=cells=>{const r=el("tr");cells.forEach(t=>r.append(el("td",t)));table.append(r)};
+  tr(["",...names]);L.corr.forEach((row,i)=>tr([names[i],...row.map(v=>num(v,2))]));
+  wrap.append(table);corr.append(wrap);body.append(corr,riskTool());
+  if(lab2) body.append(room());
+
+  const old=data.archive&&data.archive.bots;
+  if(old){
+    const d=fold("Thử nghiệm cũ (cấu hình trước)");
+    Object.entries(old).forEach(([k,b])=>b.days.forEach(x=>{
+      const s=x.tickets.reduce((t,v)=>t+v.stake,0);
+      d.append(item((data.archive.research.bots[k]||{}).text||k,[`${short(x.date)} · cược ${money(s)} · ${x.balance==null?"chờ quay":"còn "+money(x.balance)}`]));
+    }));
+    body.append(d);
   }
-
-  const k=plan.risk;
-  body.append(el("div","Xác suất nếu chơi 1 năm kiểu này","aihead"));
-  rows(body,[["Có lãi sau 30 ngày",percent(k.profit30)],["Có lãi sau 1 năm",percent(k.profit)],["Trung bình còn lại sau 1 năm",million(k.mean)],
-    ["Trường hợp ở giữa còn lại",k.median<100000?money(k.median):million(k.median)],["Từng mất từ một nửa vốn",percent(k.half)],["Mất gần sạch vốn (còn dưới 1%)",percent(k.ruin)]]);
-
-  body.append(el("div","Nghiên cứu","aihead"));
-  rows(body,[["Chiến thuật đang dùng",plan.text],["Cách chọn số",plan.pick],["Chiến thuật đã nghiên cứu",num(R.tried,0)],
-    ["Qua kiểm định (có lãi thật, không do may)",num(R.passed,0)],["Số lượt mô phỏng",num(R.simulated,0)],["Chế độ","Autonomous Simulation"],["Nghiên cứu lần cuối",short(R.made)+" (làm lại hằng tuần)"]]);
-
-  const cmp=el("details"),sum=el("summary","Rải xiên hay đánh bạch thủ?");cmp.append(sum,el("div","Cùng cược 230.000đ mỗi ngày, vốn 10 triệu:","mut small"));
-  R.compare.forEach(c=>cmp.append(item(c.name,[`Ngày có tiền về ${percent(c.hit)} · cược 100.000đ nhận lại trung bình ${money(Math.round(c.back*100)*1000)}`,
-    `Lãi sau 30 ngày ${percent(c.profit30)} · lãi sau 1 năm ${percent(c.profit)} · mất gần sạch ${percent(c.ruin)}`])));
-  body.append(cmp);
-  const g=el("details");g.append(el("summary","So các nhóm chiến thuật"));
-  R.groups.forEach(x=>g.append(item(x.name,[x.note,`Còn lại trung bình ${million(x.mean)} · lãi sau 1 năm ${percent(x.profit)} · mất gần sạch ${percent(x.ruin)}`])));
-  g.append(item("Học tăng cường (Reinforcement Learning)",[`Sau khi học, AI chọn không cược ở ${R.rl.skip}/${R.rl.states} tình huống. Nghỉ là cách giữ vốn tốt nhất.`]),
-    item("Kết hợp nhiều mô hình chọn số (Ensemble)",[`Thử trên 3 năm gần nhất: cược 100.000đ lô nhận lại ${money(Math.round(R.numbers.ensemble_back*100)*1000)}.`]),
-    item("Cách chọn số",[`Thử ${R.numbers.tried} cách: ${R.numbers.profit_learn} cách lãi trong giai đoạn học, còn ${R.numbers.profit_both} cách lãi ở 3 năm sau đó, ${R.numbers.passed} cách vượt được may rủi.`]),
-    item("Monte Carlo",["Là phép thử dùng cho mọi con số xác suất ở trên: chạy lại rất nhiều kịch bản quay ngẫu nhiên."]));
-  body.append(g);
 }
 async function load(){
+  try{const r=await fetch("research.json?t="+Date.now(),{cache:"no-store"});if(r.ok) lab2=await r.json()}catch(e){}
   try{const r=await fetch("auto.json?t="+Date.now(),{cache:"no-store"});if(!r.ok) throw 0;data=await r.json();failed=false}catch(e){failed=!data}
   draw();
 }

@@ -8,6 +8,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 import daily
 import data as draws
 import autoplay
+import research
 
 ROOT = daily.ROOT
 HIST = ROOT / "data/history.json"
@@ -62,6 +63,12 @@ def main():
         logging.exception("AI player update failed")
     if ledger.exists():
         shutil.copy(ledger, out / "auto.json")
+    room = ROOT / "data/research.json"
+    try:                                       # the AI's research room; never touches the locked books
+        state = research.run(room, df, draws.COLS, today, rounds=2)
+        (out / "research.json").write_text(json.dumps(research.summary(state), ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        logging.exception("research failed")
     recent = {d: list(r) for d, r in zip(df.date.dt.strftime("%F")[-400:], df[draws.COLS].values[-400:])}
     (out / "results.json").write_text(json.dumps(recent), encoding="utf-8")
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
